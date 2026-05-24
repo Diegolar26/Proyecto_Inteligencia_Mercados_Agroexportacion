@@ -1,0 +1,43 @@
+﻿{
+  "name": "Agroexportacion Ecuador",
+  "dataColors": [
+    "#0B6E4F",
+    "#1F8A70",
+    "#F4A259",
+    "#D95D39",
+    "#2E4057",
+    "#7A9E7E",
+    "#C8553D",
+    "#264653"
+  ],
+  "background": "#F7F7F2",
+  "foreground": "#1B1B1B",
+  "tableAccent": "#0B6E4F",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [
+          {
+            "show": true,
+            "fontFamily": "Segoe UI Semibold",
+            "fontSize": 12,
+            "color": { "solid": { "color": "#1B1B1B" } }
+          }
+        ],
+        "labels": [
+          {
+            "color": { "solid": { "color": "#1B1B1B" } },
+            "fontSize": 10
+          }
+        ],
+        "background": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#FFFFFF" } },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

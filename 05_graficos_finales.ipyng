@@ -1,0 +1,7 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+
+prod = pd.read_csv("data/processed/resumen_produccion_ecuador.csv")
+exp = pd.read_csv("data/processed/top10_exportadores_productos_ecuador.csv")
+
+prod.head(), exp.head()

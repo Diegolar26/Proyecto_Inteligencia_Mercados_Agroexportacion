@@ -1,0 +1,21 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local environment
+.venv/
+venv/
+env/
+
+# System files
+Thumbs.db
+.DS_Store
+
+# Duplicated packaged artifacts
+*.zip
+

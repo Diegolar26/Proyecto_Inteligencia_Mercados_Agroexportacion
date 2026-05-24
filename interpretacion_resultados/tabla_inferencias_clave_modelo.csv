@@ -1,0 +1,8 @@
+﻿Metrica,Valor,Interpretacion_estadistica,Implicacion_para_el_negocio
+accuracy,0.917960088691796,El modelo clasifica correctamente el 91.8% de los casos del conjunto de prueba.,El sistema es confiable para una primera priorizacion de mercados.
+precision,0.7366071428571429,"Cuando el modelo marca una oportunidad, acierta en aproximadamente el 73.7% de los casos.",Reduce falsos positivos y mejora la eficiencia de la prospeccion comercial.
+recall,0.9166666666666666,El modelo detecta aproximadamente el 91.7% de las oportunidades reales.,Minimiza el riesgo de dejar fuera mercados potencialmente atractivos.
+f1_score,0.8168316831683168,"El equilibrio entre precision y recall es de 0.817, lo que indica desempeno consistente.",Permite balancear entre capturar oportunidades y evitar ruido excesivo.
+roc_auc,0.973030163127116,El ROC AUC de 0.973 indica alta capacidad para separar mercados atractivos y no atractivos.,El score predictivo puede usarse para ranking de oportunidades con buen poder discriminante.
+average_precision,0.8987601411705202,El Average Precision de 0.899 confirma buen rendimiento para priorizar casos positivos.,El ranking comercial generado por el modelo es util para focalizar esfuerzos exportadores.
+balanced_accuracy,0.9174746075715604,La balanced accuracy de 0.917 muestra que el modelo no depende solo de la clase mayoritaria.,Aporta estabilidad en escenarios donde las oportunidades reales son menos frecuentes.
