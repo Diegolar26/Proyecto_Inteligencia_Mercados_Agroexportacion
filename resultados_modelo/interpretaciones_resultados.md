@@ -2,11 +2,11 @@
 
 ## matriz_confusion_random_forest
 - Archivo: `matriz_confusion_random_forest.png / matriz_confusion_random_forest.csv`
-- Interpretacion: Target: Ecuador gana mas de 0,1 pp de cuota en t+1 (mercados >= 1 M USD). La accuracy fue 0.812, pero con solo 15% de positivos la accuracy no es la metrica relevante; conviene leer precision y recall de la clase positiva.
+- Interpretacion: Target: Ecuador gana mas de 0,1 pp de cuota en t+1 (mercados >= 1 M USD). La accuracy fue 0.818, pero con solo 15% de positivos la accuracy no es la metrica relevante; conviene leer precision y recall de la clase positiva.
 
 ## metricas_clasificacion_random_forest
 - Archivo: `metricas_clasificacion_random_forest.csv`
-- Interpretacion: El Random Forest alcanza ROC AUC 0.860 y Average Precision 0.466. La regla simple (ordenar por cuota actual de Ecuador) logra 0.812 y 0.340: el aporte real del modelo es la diferencia (+0.047 AUC, +0.126 AP), frente a una tasa base de 15%.
+- Interpretacion: El Random Forest alcanza ROC AUC 0.869 y Average Precision 0.472. La regla simple (ordenar por cuota actual de Ecuador) logra 0.812 y 0.340: el aporte real del modelo es la diferencia (+0.057 AUC, +0.132 AP), frente a una tasa base de 15%.
 
 ## curva_roc_random_forest
 - Archivo: `curva_roc_random_forest.png`
@@ -22,7 +22,7 @@
 
 ## top10_oportunidades_predictivas
 - Archivo: `top10_oportunidades_predictivas.csv`
-- Interpretacion: La principal oportunidad predictiva corresponde a Cacao almendra seca hacia ITA, con probabilidad estimada de 0.828.
+- Interpretacion: La principal oportunidad predictiva corresponde a Banano de exportacion fruta fresca hacia SVN, con probabilidad estimada de 0.866.
 
 ## clusters_kmeans_pca
 - Archivo: `clusters_kmeans_pca.png`

@@ -1,8 +1,7 @@
 ﻿region,numero_oportunidades,probabilidad_promedio,demanda_promedio_usd,presencia_promedio_ecuador,producto_lider
-Europa,21,0.7451194605992304,584790230.6190476,0.1573824289498874,Banano de exportacion fruta fresca
-Otras regiones,19,0.7388538844366015,333508689.4736842,0.32030804079099334,Banano de exportacion fruta fresca
-Asia,3,0.7396180578121324,396700176.3333333,0.14757453493174152,Cacao almendra seca
-Norteamerica,3,0.7311415915780688,756175121.3333334,0.18246865375655377,Cacao almendra seca
-Europa/Asia,2,0.7205915276194479,365432075.0,0.6149367368362432,Banano de exportacion fruta fresca
-Medio Oriente,1,0.7252857329162588,131216039.0,0.5427592811272104,Banano de exportacion fruta fresca
-Oceania,1,0.7061899696327126,3310058.0,0.0955019519295432,Cacao almendra seca
+Otras regiones,29,0.9449761143621728,119970973.13793103,0.4158857303849491,Banano de exportacion fruta fresca
+Europa,16,0.9410023752085483,269773048.75,0.2644533969533401,Banano de exportacion fruta fresca
+Asia,2,0.9198674526947583,494363147.0,0.11754632094890764,Banano de exportacion fruta fresca
+Medio Oriente,1,0.937776768950264,131216039.0,0.5427592811272104,Banano de exportacion fruta fresca
+Norteamerica,1,0.9311130287696971,480737367.0,0.010124384610194,Banano de exportacion fruta fresca
+Europa/Asia,1,0.9187394067306728,624457633.0,0.974220241455516,Banano de exportacion fruta fresca

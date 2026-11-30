@@ -2,9 +2,9 @@ Target: target_ecuador_share_gain_t1
 
               precision    recall  f1-score   support
 
-           0      0.965     0.808     0.880       339
-           1      0.440     0.836     0.576        61
+           0      0.964     0.796     0.872       339
+           1      0.425     0.836     0.564        61
 
-    accuracy                          0.812       400
-   macro avg      0.702     0.822     0.728       400
-weighted avg      0.885     0.812     0.833       400
+    accuracy                          0.802       400
+   macro avg      0.695     0.816     0.718       400
+weighted avg      0.882     0.802     0.825       400

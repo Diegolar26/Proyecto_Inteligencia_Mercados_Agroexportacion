@@ -1,9 +1,9 @@
 ﻿cluster_kmeans,numero_observaciones,demanda_promedio_usd,crecimiento_promedio_importaciones,participacion_promedio_ecuador,interpretacion_cluster
-0,3022,22949192.499669094,0.1791909595829637,0.004289631489664582,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
-1,122,96519192.21311475,0.04225932028377622,0.45169138782658125,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
-2,433,32323827.480369516,,0.017520104712950155,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
-3,12,18964876.25,14.116032715106316,0.007974671379688271,Mercados emergentes con dinamismo alto; utiles para exploracion comercial.
-4,87,1080685316.4712644,0.5253826304856459,0.0721619503977425,Mercados grandes con baja presencia de Ecuador; alto potencial de expansion.
-5,106,72974777.23584905,0.482152444329068,0.8440473974215167,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
-6,15,4013621028.4666667,0.7286808683921833,0.01674450395501457,Mercados grandes con baja presencia de Ecuador; alto potencial de expansion.
-7,25,40730777.4,4.608475571292263,0.07272141643102299,Mercados emergentes con dinamismo alto; utiles para exploracion comercial.
+0,5990,17960767.205676127,0.09911304874173078,0.004051967493262337,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
+1,240,71040460.49583334,0.6286424423011437,0.8077444683527824,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
+2,470,53087016.22978723,0.17257247325959732,0.04453315199395213,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
+3,44,3101151345.818182,0.3544980399602393,0.045098719914068726,Mercados grandes con baja presencia de Ecuador; alto potencial de expansion.
+4,189,771361059.7566137,0.3319532951744281,0.053865009684788405,Mercados grandes con baja presencia de Ecuador; alto potencial de expansion.
+5,47,33636535.127659574,11.807080806267344,0.10836575857750073,Mercados emergentes con dinamismo alto; utiles para exploracion comercial.
+6,191,67577703.59685864,0.09145986858823033,0.38561920304827046,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
+7,231,28154203.346320346,3.1250852329473853,0.003797738357018268,Mercados emergentes con dinamismo alto; utiles para exploracion comercial.

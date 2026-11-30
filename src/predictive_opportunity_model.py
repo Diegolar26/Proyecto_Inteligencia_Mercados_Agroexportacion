@@ -69,6 +69,8 @@ APPROACH_SUMMARY_PATH = OUTPUTS_DIR / "predictive_approach_summary.csv"
 CONFUSION_MATRIX_PATH = OUTPUTS_DIR / "predictive_confusion_matrix.png"
 PR_CURVE_PATH = OUTPUTS_DIR / "predictive_precision_recall_curve.png"
 FEATURE_IMPORTANCE_PATH = OUTPUTS_DIR / "predictive_feature_importance.png"
+BACKTEST_PATH = OUTPUTS_DIR / "predictive_backtest_by_year.csv"
+BACKTEST_SUMMARY_PATH = OUTPUTS_DIR / "predictive_backtest_summary.csv"
 
 
 PRIMARY_TARGET = "target_ecuador_share_gain_t1"
@@ -99,6 +101,7 @@ class PredictiveConfig:
     share_gain_threshold: float = 0.001  # 0,1 puntos porcentuales de cuota
     min_market_size_usd: float = 1_000_000
     test_year: int = 2023
+    backtest_years: tuple = (2019, 2020, 2021, 2022, 2023)
     top_n_current_markets: int = 50
 
 
@@ -433,6 +436,41 @@ def train_classification_models(
     return comparison_df, best_pipeline, best_predictions
 
 
+def rolling_backtest(base: pd.DataFrame, config: PredictiveConfig, target_col: str) -> pd.DataFrame:
+    """Validacion temporal con origen movil: para cada anio de prueba t se
+    entrena solo con anios < t. Evita depender de un unico anio de prueba."""
+    rows = []
+    for test_year in config.backtest_years:
+        year_config = PredictiveConfig(**{**config.__dict__, "test_year": test_year})
+        data = labeled_rows(base, target_col)
+        if data.loc[data["year"] < test_year, target_col].nunique() < 2:
+            continue
+        if data.loc[data["year"] == test_year, target_col].nunique() < 2:
+            continue
+        comparison, _, _ = train_classification_models(base, year_config, target_col)
+        rows.append(comparison)
+    out = pd.concat(rows, ignore_index=True)
+    out["model"] = out["approach_name"].str.split("__").str[0]
+    return out
+
+
+def summarize_backtest(backtest: pd.DataFrame) -> pd.DataFrame:
+    return (
+        backtest.groupby(["target", "model"], as_index=False)
+        .agg(
+            n_test_years=("test_year", "nunique"),
+            roc_auc_mean=("roc_auc", "mean"),
+            roc_auc_min=("roc_auc", "min"),
+            roc_auc_max=("roc_auc", "max"),
+            average_precision_mean=("average_precision", "mean"),
+            delta_roc_auc_vs_naive_mean=("delta_roc_auc_vs_naive", "mean"),
+            delta_ap_vs_naive_mean=("delta_ap_vs_naive", "mean"),
+            positive_rate_test_mean=("positive_rate_test", "mean"),
+        )
+        .sort_values(["target", "average_precision_mean"], ascending=[True, False])
+    )
+
+
 def save_evaluation_plots(
     y_true: pd.Series,
     y_pred: pd.Series,
@@ -555,6 +593,16 @@ def main() -> None:
 
     comparison_df = pd.concat([primary_df, reference_df, regression_df], ignore_index=True, sort=False)
     comparison_df.to_csv(MODEL_COMPARISON_PATH, index=False, encoding="utf-8-sig")
+
+    LOGGER.info("Rolling backtest over %s", config.backtest_years)
+    backtest = pd.concat(
+        [rolling_backtest(supervised, config, t) for t in (PRIMARY_TARGET, REFERENCE_TARGET)],
+        ignore_index=True,
+    )
+    backtest.to_csv(BACKTEST_PATH, index=False, encoding="utf-8-sig")
+    backtest_summary = summarize_backtest(backtest)
+    backtest_summary.to_csv(BACKTEST_SUMMARY_PATH, index=False, encoding="utf-8-sig")
+    LOGGER.info("Backtest summary:\n%s", backtest_summary.to_string(index=False))
 
     best_model_name = primary_df[primary_df["task_type"] == "classification"].iloc[0]["approach_name"]
     LOGGER.info("Selected model: %s", best_model_name)
