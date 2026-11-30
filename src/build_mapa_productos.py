@@ -2,8 +2,11 @@
 con dos mapas por producto:
 
 1. Ecuador por provincia: producción (t) según INEC ESPAC 2025 (tabulados T12-T48).
-2. Mundo: destinos de las exportaciones de Ecuador (USD, BACI) y el % de la
-   producción nacional que se exporta.
+2. Mundo: destinos de las exportaciones de Ecuador (USD). Fuente por cultivo:
+   - BCE por subpartida NANDINA de 10 dígitos (`data/raw/bce/`), si hay datos
+     para las subpartidas del cultivo en `correspondencia_espac_nandina.csv`;
+   - si no, BACI por HS6 (solo los códigos propios del cultivo, no canastas);
+   - si no hay código propio, el mapa mundial dice "sin código propio".
 
 Todo es dirigido por datos:
 - Cualquier cultivo que aparezca en los tabulados provinciales de ESPAC entra
@@ -35,6 +38,8 @@ BACI_AMPLIO = ROOT / "data/raw/baci_flujos_ecuador_correspondencia.csv"
 BACI = ROOT / "data/raw/baci_filtered_flows.csv"
 CATALOGO = ROOT / "data/templates/mapa_catalogo_productos.csv"
 CORRESPONDENCIA = ROOT / "data/templates/correspondencia_espac_hs6.csv"
+CORRESPONDENCIA_NANDINA = ROOT / "data/templates/correspondencia_espac_nandina.csv"
+BCE_DIR = ROOT / "data/raw/bce"  # exportaciones BCE por subpartida y país (csv o xlsx)
 GEO_ECU = ROOT / "data/geo/ecuador_provincias_geoboundaries_adm1.geojson"
 GEO_MUNDO = ROOT / "data/geo/mundo_naturalearth_110m.geojson"
 PLANTILLA = ROOT / "mapa/plantilla_mapa.html"
@@ -149,6 +154,115 @@ def serie_nacional(cat: pd.DataFrame) -> dict[str, dict[int, float]]:
 
 
 # ---------------------------------------------------------------- Comercio
+# Nombres de país del BCE (español, mayúsculas) que no coinciden con Natural Earth.
+ALIAS_PAIS = {
+    "ESTADOS UNIDOS": "USA", "ESTADOS UNIDOS DE AMERICA": "USA", "PAISES BAJOS": "NLD",
+    "PAISES BAJOS (HOLANDA)": "NLD", "HOLANDA": "NLD", "RUSIA": "RUS", "FEDERACION DE RUSIA": "RUS",
+    "REINO UNIDO": "GBR", "COREA DEL SUR": "KOR", "COREA (SUR), REPUBLICA DE": "KOR",
+    "COREA, REPUBLICA DE": "KOR", "CHINA": "CHN", "CHINA, REPUBLICA POPULAR": "CHN",
+    "REPUBLICA CHECA": "CZE", "CHEQUIA": "CZE", "EMIRATOS ARABES UNIDOS": "ARE",
+    "TAIWAN": "TWN", "TAIWAN (FORMOSA)": "TWN", "HONG KONG": "HKG", "SINGAPUR": "SGP",
+    "REPUBLICA DOMINICANA": "DOM", "BOLIVIA": "BOL", "VENEZUELA": "VEN", "IRAN": "IRN",
+    "SIRIA": "SYR", "VIETNAM": "VNM", "VIET NAM": "VNM", "TURQUIA": "TUR", "TURKIYE": "TUR",
+    "ARABIA SAUDITA": "SAU", "ARABIA SAUDI": "SAU", "NUEVA ZELANDA": "NZL", "SUDAFRICA": "ZAF",
+    "PUERTO RICO": "PRI", "CURAZAO": "CUW", "ARUBA": "ABW", "MALTA": "MLT",
+}
+
+
+def mapa_nombres_pais() -> dict[str, str]:
+    gj = json.loads(GEO_MUNDO.read_text(encoding="utf-8"))
+    out = {}
+    for f in gj["features"]:
+        pr = f["properties"]
+        for k in ("NAME_ES", "NAME", "NAME_LONG", "FORMAL_ES", "ADMIN"):
+            if pr.get(k):
+                out[norm(pr[k])] = pr["ADM0_A3"]
+    for iso, (nombre, _, _) in PUNTOS_EXTRA.items():
+        out[norm(nombre)] = iso
+    out.update({norm(k): v for k, v in ALIAS_PAIS.items()})
+    return out
+
+
+def _col(df: pd.DataFrame, *cands: str):
+    cols = {norm(c).lower().replace(" ", "_"): c for c in df.columns}
+    for c in cands:
+        if c in cols:
+            return cols[c]
+    for c in cands:  # coincidencia parcial
+        for k, orig in cols.items():
+            if c in k:
+                return orig
+    return None
+
+
+def exportaciones_bce() -> pd.DataFrame:
+    """Lee los archivos del BCE en data/raw/bce/ y los deja como
+    year, codigo (10 dígitos), importer_iso3, value_usd, quantity_tonnes."""
+    vacio = pd.DataFrame(columns=["year", "codigo", "importer_iso3", "value_usd", "quantity_tonnes"])
+    if not BCE_DIR.exists():
+        return vacio
+    frames = []
+    for f in sorted(BCE_DIR.iterdir()):
+        if f.suffix.lower() == ".csv":
+            d = pd.read_csv(f, dtype=str, sep=None, engine="python", encoding_errors="replace")
+        elif f.suffix.lower() in (".xlsx", ".xls"):
+            d = pd.read_excel(f, dtype=str)
+        else:
+            continue
+        cy = _col(d, "anio", "ano", "year", "periodo", "fecha")
+        cc = _col(d, "subpartida", "cod_subpartida", "codigo_subpartida", "nandina", "codigo")
+        cp = _col(d, "pais_destino", "pais_de_destino", "pais", "destino")
+        cv = _col(d, "fob_usd", "valor_fob", "fob")
+        cq = _col(d, "toneladas", "tm", "peso_neto", "peso", "kilos", "kg")
+        if not all([cy, cc, cp, cv]):
+            print(f"  aviso: {f.name} no tiene columnas reconocibles (año, subpartida, país, FOB): {list(d.columns)}")
+            continue
+
+        def numero(x: pd.Series) -> pd.Series:
+            x = x.astype(str).str.strip()
+            # 1.234.567,89 -> 1234567.89 ; 1,234,567.89 -> 1234567.89
+            x = x.where(~x.str.contains(r",\d{1,2}$"), x.str.replace(".", "", regex=False).str.replace(",", ".", regex=False))
+            return pd.to_numeric(x.str.replace(",", "", regex=False), errors="coerce")
+
+        out = pd.DataFrame({
+            "year": pd.to_numeric(d[cy].astype(str).str.extract(r"((?:19|20)\d\d)")[0], errors="coerce"),
+            "codigo": d[cc].astype(str).str.replace(r"\D", "", regex=True).str.zfill(10),
+            "pais": d[cp].astype(str),
+            "value_usd": numero(d[cv]) * (1000 if "miles" in norm(cv).lower() else 1),
+        })
+        if cq:
+            qn = norm(cq).lower()
+            out["quantity_tonnes"] = numero(d[cq]) / (1000 if ("kg" in qn or "kilo" in qn) else 1)
+        frames.append(out.dropna(subset=["year", "value_usd"]))
+        print(f"BCE: {f.name} ({len(out)} filas)")
+    if not frames:
+        return vacio
+    b = pd.concat(frames, ignore_index=True)
+    nombres = mapa_nombres_pais()
+    b["importer_iso3"] = b["pais"].map(lambda n: nombres.get(norm(n), "?" + str(n).strip().title()))
+    sin = sorted(b.loc[b["importer_iso3"].str.startswith("?"), "pais"].unique())
+    if sin:
+        print(f"  aviso: países BCE sin código ISO3 (se listan en la tabla pero no en el mapa): {sin[:15]}")
+    b["year"] = b["year"].astype(int)
+    return b
+
+
+def agregar(g_all: pd.DataFrame, codigo_col: str, valor_col: str, mult: float, fac: dict) -> dict:
+    anios = {}
+    for y, g in g_all.groupby("year"):
+        dest = g.groupby("importer_iso3")[valor_col].sum() * mult
+        por = g.groupby(codigo_col)[valor_col].sum() * mult
+        a = {"total_usd": round(float(dest.sum())),
+             "dest": {k: round(v) for k, v in dest.items() if v >= 1},
+             "por_hs": {k: round(v) for k, v in por.items() if v >= 1}}
+        if "quantity_tonnes" in g.columns and g["quantity_tonnes"].notna().any():
+            q = g.groupby(codigo_col)["quantity_tonnes"].sum(min_count=1).dropna()
+            a["ton_por_hs"] = {k: round(float(v)) for k, v in q.items()}
+            a["eq_primario_t"] = round(float(sum(v * fac[k] for k, v in q.items() if fac.get(k))))
+        anios[str(int(y))] = a
+    return anios
+
+
 def exportaciones() -> pd.DataFrame:
     path = BACI_AMPLIO if BACI_AMPLIO.exists() else BACI
     print(f"Comercio: {path.relative_to(ROOT)}")
@@ -259,6 +373,9 @@ def main():
     exp = exportaciones()
     hs_en_datos = set(exp["hs6"])
     corr = pd.read_csv(CORRESPONDENCIA, dtype=str).fillna("")
+    corr_n = pd.read_csv(CORRESPONDENCIA_NANDINA, dtype=str).fillna("")
+    bce = exportaciones_bce()
+    sp_en_datos = set(bce["codigo"])
     print(f"ESPAC 2025: {len(prov25)} cultivos con tabla provincial")
 
     productos = []
@@ -290,22 +407,25 @@ def main():
             })
             if r["sumar_en_mapa"] == "si":
                 usar.append(r["hs6"])
+        for _, r in corr_n[corr_n["espac_nombre"] == espac].iterrows():
+            prod["hs"].append({
+                "hs6": r["subpartida"], "desc": r["descripcion"], "forma": r["forma"],
+                "factor": float(r["factor_eq_primario"]) if r["factor_eq_primario"] else None,
+                "fuente": r["fuente"], "confianza": {"si": "verificado", "parcial": "parcial"}.get(r["verificado"], "por verificar"),
+                "suma": True, "nota": r["nota"], "en_datos": r["subpartida"] in sp_en_datos,
+                "nandina": True,
+            })
+        fac = {h["hs6"]: h["factor"] for h in prod["hs"]}
+        sp = [h["hs6"] for h in prod["hs"] if h.get("nandina")]
+        eb = bce[bce["codigo"].isin(sp)]
         e = exp[exp["hs6"].isin(usar)]
-        if len(e):
-            anios = {}
-            for y, g in e.groupby("year"):
-                dest = g.groupby("importer_iso3")["value_thousand_usd"].sum() * 1000
-                por_hs = g.groupby("hs6")["value_thousand_usd"].sum() * 1000
-                a = {"total_usd": round(float(dest.sum())),
-                     "dest": {k: round(v) for k, v in dest.items() if v >= 1},
-                     "por_hs": {k: round(v) for k, v in por_hs.items() if v >= 1}}
-                if "quantity_tonnes" in g.columns and g["quantity_tonnes"].notna().any():
-                    fac = {h["hs6"]: h["factor"] for h in prod["hs"]}
-                    q = g.groupby("hs6")["quantity_tonnes"].sum(min_count=1).dropna()
-                    a["ton_por_hs"] = {k: round(float(v)) for k, v in q.items()}
-                    a["eq_primario_t"] = round(float(sum(v * fac[k] for k, v in q.items() if fac.get(k))))
-                anios[str(int(y))] = a
-            prod["export"] = anios
+        if len(eb):
+            prod["export"] = agregar(eb, "codigo", "value_usd", 1, fac)
+            prod["fuente_export"] = "BCE (subpartida NANDINA, 10 dígitos)"
+        elif len(e):
+            prod["export"] = agregar(e, "hs6", "value_thousand_usd", 1000, fac)
+            prod["fuente_export"] = "BACI (HS6)"
+        prod["sin_codigo_propio"] = not usar and not sp
         productos.append(prod)
 
     con_exp = [p for p in productos if p["export"]]

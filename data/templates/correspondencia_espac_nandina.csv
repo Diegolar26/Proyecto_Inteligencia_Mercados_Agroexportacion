@@ -1,0 +1,9 @@
+espac_nombre,subpartida,descripcion,forma,factor_eq_primario,verificado,fuente,nota
+MARACUYÁ (FRUTA FRESCA),0810901020,Maracuyá (parchita) (Passiflora edulis),fresco,1,si,Arancel nacional Ecuador (eaduana.com),
+MARACUYÁ (FRUTA FRESCA),0811909400,"Maracuyá congelado (sin azúcar)",procesado,,parcial,"NANDINA 8 dígitos 0811.90.94 verificado; el sufijo nacional .00 es supuesto",
+MARACUYÁ (FRUTA FRESCA),2009892000,Jugo de maracuyá,procesado,,no,supuesto,"Verificar en el arancel nacional: el jugo de maracuyá es el principal producto exportado del cultivo."
+TOMATE DE ÁRBOL (FRUTA FRESCA),0810903000,"Tomate de árbol (lima tomate, tamarillo)",fresco,1,si,Arancel nacional Ecuador (eaduana.com),
+BRÓCOLI (REPOLLO),0710802000,Brócoli congelado (Brassica oleracea italica),procesado,,si,Arancel nacional Ecuador (eaduana.com),"Es la forma principal en que se exporta el brócoli ecuatoriano."
+BRÓCOLI (REPOLLO),0704100000,Coliflores y brócoli frescos,fresco,1,no,supuesto,"Verificar si el arancel nacional separa brócoli de coliflor en fresco."
+MANGO (FRUTA FRESCA),0804502000,Mangos y mangostanes frescos o secos,fresco,1,no,supuesto,"Verificar; separa el mango de la guayaba (0804.50.10)."
+MANGO (FRUTA FRESCA),0811909100,Mango congelado (sin azúcar),procesado,,parcial,"NANDINA 8 dígitos 0811.90.91 verificado; el sufijo nacional .00 es supuesto",

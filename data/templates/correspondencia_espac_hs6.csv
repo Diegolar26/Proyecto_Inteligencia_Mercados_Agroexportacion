@@ -1,11 +1,11 @@
 espac_nombre,hs6,hs6_descripcion,forma,factor_eq_primario,fuente_factor,fcl_item,confianza,sumar_en_mapa,nota
 AGUACATE (FRUTA FRESCA),080440,Aguacates frescos o secos,fresco,1,identidad,572,alta,si,
-BANANO (FRUTA FRESCA),080390,"Bananas frescas o secas (excl. plátanos)",fresco,1,identidad,486,alta,si,HS compartido con ORITO (el orito/baby banana también va en 080390).
+BANANO (FRUTA FRESCA),080390,Bananas frescas o secas (excl. plátanos),fresco,1,identidad,486,alta,si,HS compartido con ORITO (el orito/baby banana también va en 080390).
 BANANO (FRUTA FRESCA),200899,"Las demás frutas preparadas o conservadas (purés, chips)",procesado,,sin factor,,baja,no,"Canasta: mezcla puré de banano con otras frutas preparadas. Solo referencia, no se suma."
 CACAO (ALMENDRA SECA),180100,Cacao en grano crudo o tostado,fresco,1,identidad,661,alta,si,
 CACAO (ALMENDRA SECA),180310,Pasta de cacao sin desgrasar (licor),procesado,1.25,ICCO (equivalente grano),665,alta,si,
 CACAO (ALMENDRA SECA),180320,Pasta de cacao desgrasada (torta),procesado,1.18,ICCO (equivalente grano),666,media,si,"ICCO usa 1,18 para torta y polvo."
-CACAO (ALMENDRA SECA),180400,"Manteca, grasa y aceite de cacao",procesado,1.33,ICCO (equivalente grano),664,alta,si,"Manteca y torta salen del mismo grano: si se suman las dos en equivalente grano se cuenta doble. En valor (USD) sí se pueden sumar."
+CACAO (ALMENDRA SECA),180400,"Manteca, grasa y aceite de cacao",procesado,1.33,ICCO (equivalente grano),664,alta,si,Manteca y torta salen del mismo grano: si se suman las dos en equivalente grano se cuenta doble. En valor (USD) sí se pueden sumar.
 CACAO (ALMENDRA SECA),180500,Cacao en polvo sin azúcar,procesado,1.18,ICCO (equivalente grano),665,alta,si,
 CACAO (ALMENDRA SECA),180610,Cacao en polvo con azúcar,procesado,,sin factor,,media,si,"Chocolate y mezclas: el contenido de cacao varía, ICCO no da un factor único."
 CACAO (ALMENDRA SECA),180620,"Chocolate en bloques > 2 kg, pasta o polvo",procesado,,sin factor,,media,si,
@@ -13,11 +13,11 @@ CACAO (ALMENDRA SECA),180631,"Chocolate en tabletas, relleno",procesado,,sin fac
 CACAO (ALMENDRA SECA),180632,"Chocolate en tabletas, sin rellenar",procesado,,sin factor,,media,si,
 CACAO (ALMENDRA SECA),180690,Las demás preparaciones con cacao,procesado,,sin factor,,media,si,
 CACAO (ALMENDRA SECA),180200,"Cáscara, películas y residuos de cacao",subproducto,,sin factor,,alta,no,Subproducto: no se suma.
-CAFÉ (GRANO ORO),090111,"Café verde sin descafeinar",fresco,1,identidad,656,alta,si,
+CAFÉ (GRANO ORO),090111,Café verde sin descafeinar,fresco,1,identidad,656,alta,si,
 CAFÉ (GRANO ORO),090112,Café verde descafeinado,procesado,1,ICO,656,alta,si,
-CAFÉ (GRANO ORO),090121,"Café tostado sin descafeinar",procesado,1.19,ICO (equivalente verde),657,alta,si,
+CAFÉ (GRANO ORO),090121,Café tostado sin descafeinar,procesado,1.19,ICO (equivalente verde),657,alta,si,
 CAFÉ (GRANO ORO),090122,Café tostado descafeinado,procesado,1.19,ICO (equivalente verde),657,alta,si,
-CAFÉ (GRANO ORO),210111,"Extractos, esencias y concentrados de café (soluble)",procesado,2.6,ICO (equivalente verde),659,alta,si,"Ojo: buena parte del café soluble ecuatoriano se elabora con café verde IMPORTADO (robusta de Vietnam/Brasil). Sumarlo a la producción nacional exagera el vínculo con la finca ecuatoriana."
+CAFÉ (GRANO ORO),210111,"Extractos, esencias y concentrados de café (soluble)",procesado,2.6,ICO (equivalente verde),659,alta,si,Ojo: buena parte del café soluble ecuatoriano se elabora con café verde IMPORTADO (robusta de Vietnam/Brasil). Sumarlo a la producción nacional exagera el vínculo con la finca ecuatoriana.
 CAFÉ (GRANO ORO),210112,Preparaciones a base de extractos de café,procesado,,sin factor,,media,si,Mezclas (3 en 1 etc.): contenido de café variable.
 ARROZ (EN CÁSCARA),100610,Arroz con cáscara (paddy),fresco,1,identidad,27,alta,si,
 ARROZ (EN CÁSCARA),100620,Arroz descascarillado (integral),procesado,1.25,FAO TCF (aprox. 0.80),28,media,si,
@@ -26,10 +26,10 @@ ARROZ (EN CÁSCARA),100640,Arroz partido,procesado,1.5,FAO TCF (aprox. 0.67),32,
 MAÍZ DURO SECO (GRANO SECO),100590,Maíz excepto para siembra,fresco,1,identidad,56,alta,si,HS compartido con MAÍZ SUAVE SECO: el HS no distingue maíz duro de suave.
 MAÍZ DURO SECO (GRANO SECO),100510,Maíz para siembra,fresco,1,identidad,56,media,no,Semilla: no se suma.
 MAÍZ SUAVE SECO (GRANO SECO),100590,Maíz excepto para siembra,fresco,1,identidad,56,baja,si,HS compartido con MAÍZ DURO SECO: el HS no distingue maíz duro de suave.
-MAÍZ SUAVE CHOCLO (CHOCLO),071040,Maíz dulce congelado,procesado,,sin factor,446,baja,si,"El choclo andino no es maíz dulce, pero se clasifica aquí o en 200580."
-MAÍZ SUAVE CHOCLO (CHOCLO),200580,Maíz dulce preparado o conservado,procesado,,sin factor,,baja,si,
+MAÍZ SUAVE CHOCLO (CHOCLO),071040,Maíz dulce congelado,procesado,,sin factor,446,baja,no,"El choclo andino no es maíz dulce, pero se clasifica aquí o en 200580. No se suma: es una canasta que mezcla varios cultivos (sin código propio en HS6). Ver correspondencia_espac_nandina.csv."
+MAÍZ SUAVE CHOCLO (CHOCLO),200580,Maíz dulce preparado o conservado,procesado,,sin factor,,baja,no,No se suma: es una canasta que mezcla varios cultivos (sin código propio en HS6). Ver correspondencia_espac_nandina.csv.
 MAÍZ DURO CHOCLO (CHOCLO),071040,Maíz dulce congelado,procesado,,sin factor,446,baja,no,Compartido con MAÍZ SUAVE CHOCLO; se muestra solo allí.
-PALMA AFRICANA (FRUTA FRESCA),151110,Aceite de palma en bruto,procesado,5,FAO TCF (extracción aprox. 0.20),257,media,si,"La fruta casi no se exporta: se exporta aceite. Ecuador tiene tasas de extracción de 0.18-0.21."
+PALMA AFRICANA (FRUTA FRESCA),151110,Aceite de palma en bruto,procesado,5,FAO TCF (extracción aprox. 0.20),257,media,si,La fruta casi no se exporta: se exporta aceite. Ecuador tiene tasas de extracción de 0.18-0.21.
 PALMA AFRICANA (FRUTA FRESCA),151190,Aceite de palma refinado y fracciones,procesado,5.3,supuesto (refinación 95 %),258,baja,si,
 PALMA AFRICANA (FRUTA FRESCA),151321,Aceite de palmiste en bruto,subproducto,,sin factor,258,media,no,Coproducto del mismo racimo: sumarlo en equivalente fruta cuenta doble.
 PALMA AFRICANA (FRUTA FRESCA),120710,Nueces y almendras de palma,subproducto,,sin factor,256,media,no,
@@ -40,11 +40,11 @@ CAÑA DE AZÚCAR/OTROS USOS (TALLO FRESCO),170113,Azúcar de caña no centrifuga
 LIMÓN (FRUTA FRESCA),080550,Limones y limas frescos,fresco,1,identidad,497,alta,si,"En Ecuador se exporta sobre todo lima Tahití, que ESPAC puede registrar como limón."
 MANGO (FRUTA FRESCA),080450,"Guayabas, mangos y mangostanes",fresco,1,identidad,571,media,si,Canasta: incluye guayaba y mangostán (marginales en Ecuador).
 MANGO (FRUTA FRESCA),081190,Las demás frutas congeladas,procesado,,sin factor,,baja,no,"Canasta de frutas congeladas (mango, maracuyá, piña...). Solo referencia."
-MARACUYÁ (FRUTA FRESCA),081090,Las demás frutas frescas,fresco,1,identidad,619,baja,si,"Canasta: incluye maracuyá, tomate de árbol, pitahaya, granadilla, etc. Compartido con TOMATE DE ÁRBOL."
-MARACUYÁ (FRUTA FRESCA),200989,Jugo de las demás frutas (una sola fruta),procesado,,sin factor,,media,si,"El maracuyá se exporta sobre todo como jugo concentrado. Rendimiento de jugo 30-35 %; el concentrado puede necesitar 10 t de fruta o más, pero BACI no separa concentrado de jugo simple."
+MARACUYÁ (FRUTA FRESCA),081090,Las demás frutas frescas,fresco,1,identidad,619,baja,no,"Canasta: incluye maracuyá, tomate de árbol, pitahaya, granadilla, etc. Compartido con TOMATE DE ÁRBOL. No se suma: es una canasta que mezcla varios cultivos (sin código propio en HS6). Ver correspondencia_espac_nandina.csv."
+MARACUYÁ (FRUTA FRESCA),200989,Jugo de las demás frutas (una sola fruta),procesado,,sin factor,,media,no,"El maracuyá se exporta sobre todo como jugo concentrado. Rendimiento de jugo 30-35 %; el concentrado puede necesitar 10 t de fruta o más, pero BACI no separa concentrado de jugo simple. No se suma: es una canasta que mezcla varios cultivos (sin código propio en HS6). Ver correspondencia_espac_nandina.csv."
 NARANJA (FRUTA FRESCA),080510,Naranjas frescas,fresco,1,identidad,490,alta,si,
 NARANJA (FRUTA FRESCA),200912,"Jugo de naranja sin congelar, Brix <= 20",procesado,,sin factor,,baja,si,
-ORITO (FRUTA FRESCA),080390,"Bananas frescas o secas (excl. plátanos)",fresco,1,identidad,486,media,no,"Compartido con BANANO. El orito no se puede separar en el HS, así que su exportación se cuenta dentro de banano."
+ORITO (FRUTA FRESCA),080390,Bananas frescas o secas (excl. plátanos),fresco,1,identidad,486,media,no,"Compartido con BANANO. El orito no se puede separar en el HS, así que su exportación se cuenta dentro de banano."
 PALMITO (TALLO FRESCO),200891,Palmitos preparados o conservados,procesado,,sin factor,,alta,si,Ecuador es líder mundial en palmito en conserva. Falta un factor de tallo fresco a conserva.
 PIÑA (FRUTA FRESCA),080430,Piñas frescas o secas,fresco,1,identidad,574,alta,si,
 PIÑA (FRUTA FRESCA),200820,Piñas preparadas o conservadas,procesado,,sin factor,,media,si,
@@ -54,14 +54,14 @@ TOMATE DE ÁRBOL (FRUTA FRESCA),081090,Las demás frutas frescas,fresco,1,identi
 ARVEJA SECA (GRANO SECO),071310,Arvejas secas,fresco,1,identidad,187,alta,si,
 ARVEJA TIERNA (EN VAINA),070810,Arvejas frescas,fresco,1,identidad,417,alta,si,
 BRÓCOLI (REPOLLO),070410,Coliflores y brócoli frescos,fresco,1,identidad,393,alta,si,
-BRÓCOLI (REPOLLO),071080,Las demás hortalizas congeladas,procesado,,sin factor,,media,si,"El brócoli ecuatoriano se exporta casi todo congelado y va aquí, mezclado con otras hortalizas. En Ecuador el brócoli domina esta canasta. Rendimiento de florete aprox. 50-60 % de la pella."
+BRÓCOLI (REPOLLO),071080,Las demás hortalizas congeladas,procesado,,sin factor,,media,no,"El brócoli ecuatoriano se exporta casi todo congelado y va aquí, mezclado con otras hortalizas. En Ecuador el brócoli domina esta canasta. Rendimiento de florete aprox. 50-60 % de la pella. No se suma: es una canasta que mezcla varios cultivos (sin código propio en HS6). Ver correspondencia_espac_nandina.csv."
 CEBADA (GRANO SECO),100390,Cebada (excepto para siembra),fresco,1,identidad,44,alta,si,
-CEBOLLA BLANCA (TALLO FRESCO),070390,Puerros y demás aliáceas,fresco,1,identidad,407,media,si,La cebolla blanca (de rama) va con el puerro.
+CEBOLLA BLANCA (TALLO FRESCO),070390,Puerros y demás aliáceas,fresco,1,identidad,407,media,no,La cebolla blanca (de rama) va con el puerro. No se suma: canasta con otros productos (sin código propio en HS6).
 FRÉJOL SECO (GRANO SECO),071333,Frijoles comunes secos,fresco,1,identidad,176,alta,si,
 FRÉJOL SECO (GRANO SECO),071339,Las demás judías secas,fresco,1,identidad,176,media,si,
 FRÉJOL TIERNO (VAINA),070820,Frijoles frescos,fresco,1,identidad,414,alta,si,
 HABA SECA (GRANO SECO),071350,Habas secas,fresco,1,identidad,181,alta,si,
-HABA TIERNA (VAINA),070890,Las demás legumbres frescas,fresco,1,identidad,420,media,si,
+HABA TIERNA (VAINA),070890,Las demás legumbres frescas,fresco,1,identidad,420,media,no,No se suma: canasta con otros productos (sin código propio en HS6).
 MANÍ (GRANO DESCASCARADO),120242,Maní sin cáscara,fresco,1,identidad,243,alta,si,
 MANÍ (GRANO DESCASCARADO),200811,Maní preparado o conservado,procesado,,sin factor,,media,si,
 PAPA (TUBÉRCULO FRESCO),070190,Papas frescas (excepto semilla),fresco,1,identidad,116,alta,si,
