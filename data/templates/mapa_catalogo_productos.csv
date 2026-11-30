@@ -1,12 +1,17 @@
-espac_nombre,producto_id,nombre_mapa,alias_espac,hs6,hs6_descripcion,factor_espac_a_hs6,estado_hs6,nota
-AGUACATE (FRUTA FRESCA),aguacate,Aguacate,,080440,Aguacates frescos o secos,1,verificado,Misma unidad física (fruta fresca). Factor 1.
-BANANO (FRUTA FRESCA),banano,Banano,BANANO DE EXPORTACIÓN (FRUTA FRESCA),080390,"Bananas frescas o secas (excl. plátanos)",1,verificado,"ESPAC 2021-2023 reporta solo 'banano de exportación'; desde 2024 'banano' = exportación + otros bananos. Cambio de serie, no comparar directo."
-CACAO (ALMENDRA SECA),cacao,Cacao en grano,,180100,"Cacao en grano, entero o partido, crudo o tostado",1,verificado,"ESPAC mide almendra seca = grano HS 180100, factor 1. No incluye derivados (pasta, manteca, polvo: HS 1803-1805), que en equivalente grano sumarían más."
-CAFÉ (GRANO ORO),cafe,Café verde,,090111,"Café sin tostar, sin descafeinar",1,verificado,"Grano oro = café verde (HS 090111), factor 1. Ecuador exporta sobre todo café soluble (HS 210111), que no está en estos datos: el % exportado de café verde subestima el uso exportador del café."
-ARROZ (EN CÁSCARA),arroz,Arroz en cáscara,,100610,Arroz con cáscara (paddy),1,verificado,"ESPAC mide arroz en cáscara = HS 100610 (paddy), factor 1. Ecuador exporta poco paddy; el arroz pilado (HS 100630, ~0,65 t por t de paddy) no está en estos datos."
-MANGO (FRUTA FRESCA),mango,Mango,,080450,"Guayabas, mangos y mangostanes",1,sugerido,"HS sugerido, aún sin datos de comercio en el repo. El HS 080450 mezcla guayaba y mangostán."
-PIÑA (FRUTA FRESCA),pina,Piña,,080430,Piñas tropicales (ananás),1,sugerido,"HS sugerido, aún sin datos de comercio en el repo."
-MARACUYÁ (FRUTA FRESCA),maracuya,Maracuyá,,081090,Las demás frutas frescas,1,sugerido,"HS sugerido: 081090 es una canasta de 'otras frutas'. La mayor parte del maracuyá se exporta como jugo/concentrado (HS 2009), no fresco."
-PLÁTANO (FRUTA FRESCA),platano,Plátano,,080310,Plátanos (plantains) frescos o secos,1,sugerido,"HS sugerido, aún sin datos de comercio en el repo."
-PALMITO (TALLO FRESCO),palmito,Palmito,,200891,"Palmitos preparados o conservados",,sugerido,"HS sugerido. Se exporta en conserva; sin factor tallo fresco -> conserva, no se calcula % exportado."
-BRÓCOLI (REPOLLO),brocoli,Brócoli,BROCOLI (REPOLLO),071080,"Las demás hortalizas congeladas",,sugerido,"HS sugerido: el brócoli se exporta sobre todo congelado dentro de una canasta HS; sin factor, no se calcula % exportado."
+espac_nombre,producto_id,nombre_mapa,alias_espac,nota
+AGUACATE (FRUTA FRESCA),aguacate,Aguacate,,
+BANANO (FRUTA FRESCA),banano,Banano,BANANO DE EXPORTACIÓN (FRUTA FRESCA),"ESPAC 2021-2023 reporta solo 'banano de exportación'; desde 2024 'banano' = exportación + otros bananos. Cambio de serie, no comparar directo."
+CACAO (ALMENDRA SECA),cacao,Cacao,,"Se suman grano y elaborados (pasta, manteca, polvo, chocolate) en valor. En toneladas no se pueden sumar manteca y torta: salen del mismo grano."
+CAFÉ (GRANO ORO),cafe,Café,,"El café soluble (HS 210111) pesa mucho en lo exportado, pero buena parte se hace con café verde importado: no todo ese valor viene de fincas ecuatorianas."
+ARROZ (EN CÁSCARA),arroz,Arroz,,
+PALMA AFRICANA (FRUTA FRESCA),palma,Palma africana,,"La fruta no se exporta: se exporta aceite. El valor exportado corresponde al aceite de palma crudo y refinado."
+CAÑA DE AZÚCAR/ AZÚCAR (TALLO FRESCO),cana_azucar,Caña para azúcar,,
+CAÑA DE AZÚCAR/OTROS USOS (TALLO FRESCO),cana_otros,Caña otros usos (panela),,
+MANGO (FRUTA FRESCA),mango,Mango,,
+PIÑA (FRUTA FRESCA),pina,Piña,,
+MARACUYÁ (FRUTA FRESCA),maracuya,Maracuyá,,"Ni el fresco (081090) ni el jugo (200989) son exclusivos del maracuyá: son canastas de 'otras frutas'. Tómalo como techo, no como dato."
+PLÁTANO (FRUTA FRESCA),platano,Plátano,,
+PALMITO (TALLO FRESCO),palmito,Palmito,,
+BRÓCOLI (REPOLLO),brocoli,Brócoli,BROCOLI (REPOLLO),"Casi todo se exporta congelado en la canasta HS 071080 (otras hortalizas congeladas), donde en Ecuador domina el brócoli."
+ORITO (FRUTA FRESCA),orito,Orito,,Su exportación va en el mismo HS que el banano (080390) y se muestra en Banano.
+TOMATE DE ÁRBOL (FRUTA FRESCA),tomate_arbol,Tomate de árbol,,Su exportación fresca va en la canasta HS 081090 y se muestra en Maracuyá.

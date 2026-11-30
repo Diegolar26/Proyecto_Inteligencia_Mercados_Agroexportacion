@@ -8,10 +8,11 @@ con dos mapas por producto:
 Todo es dirigido por datos:
 - Cualquier cultivo que aparezca en los tabulados provinciales de ESPAC entra
   solo al selector (no hay lista fija).
-- `data/templates/mapa_catalogo_productos.csv` agrega el nombre a mostrar, el
-  HS6 y el factor de conversión. Para sumar un producto nuevo al mapa mundial
-  basta con una fila en el catálogo y que su HS6 esté en
-  `data/raw/baci_filtered_flows.csv`.
+- `data/templates/mapa_catalogo_productos.csv` da el nombre a mostrar y la nota.
+- `data/templates/correspondencia_espac_hs6.csv` vincula cada cultivo con sus
+  códigos HS6 (fresco y procesados) y el factor a equivalente primario.
+  Un HS6 entra al mapa mundial cuando aparece en los flujos BACI (ver
+  `python src/baci_ingest.py --hs6-desde-correspondencia ...`).
 
 Uso:  python src/build_mapa_productos.py
 """
@@ -28,17 +29,16 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 ESPAC_2025 = ROOT / "data/raw/fuentes_2025_2026/inec_espac_2025/tabulados_csv"
 INEC_2021_2024 = ROOT / "data/processed/inec_supply_t2_t6.csv"
+# Flujos BACI: se prefiere el extracto amplio (todos los HS6 de la correspondencia,
+# solo exportaciones de Ecuador); si no existe, se usa el de 5 productos del modelo.
+BACI_AMPLIO = ROOT / "data/raw/baci_flujos_ecuador_correspondencia.csv"
 BACI = ROOT / "data/raw/baci_filtered_flows.csv"
-EUROSTAT = ROOT / "data/raw/fuentes_2025_2026/eurostat/eurostat_comext_monthly_2023_2026.csv"
 CATALOGO = ROOT / "data/templates/mapa_catalogo_productos.csv"
+CORRESPONDENCIA = ROOT / "data/templates/correspondencia_espac_hs6.csv"
 GEO_ECU = ROOT / "data/geo/ecuador_provincias_geoboundaries_adm1.geojson"
 GEO_MUNDO = ROOT / "data/geo/mundo_naturalearth_110m.geojson"
 PLANTILLA = ROOT / "mapa/plantilla_mapa.html"
 SALIDA = ROOT / "mapa/mapa_productos_ecuador.html"
-
-# Promedio anual del tipo de referencia BCE (USD por EUR). Solo se usa para
-# convertir el valor unitario de Eurostat (EUR/kg) a USD/kg.
-EUR_USD = {2023: 1.0813, 2024: 1.0824, 2025: 1.1300}  # 2025: aproximado
 
 # Países que no salen como polígono en Natural Earth 110m: se dibujan como punto.
 PUNTOS_EXTRA = {
@@ -149,21 +149,10 @@ def serie_nacional(cat: pd.DataFrame) -> dict[str, dict[int, float]]:
 
 
 # ---------------------------------------------------------------- Comercio
-def valor_unitario_eurostat() -> dict[tuple[str, int], float]:
-    """USD/kg de lo que la UE importa desde Ecuador (proxy del precio de exportación)."""
-    e = pd.read_csv(EUROSTAT, dtype={"hs6": str})
-    e = e[e["partner"] == "EC"]
-    g = e.groupby(["hs6", "year"])[["value_eur", "quantity_100kg"]].sum()
-    out = {}
-    for (hs6, y), r in g.iterrows():
-        kg = r["quantity_100kg"] * 100
-        if kg >= 100_000 and int(y) in EUR_USD:  # al menos 100 t para que el precio sea útil
-            out[(hs6, int(y))] = r["value_eur"] / kg * EUR_USD[int(y)]
-    return out
-
-
 def exportaciones() -> pd.DataFrame:
-    b = pd.read_csv(BACI, dtype={"hs6": str})
+    path = BACI_AMPLIO if BACI_AMPLIO.exists() else BACI
+    print(f"Comercio: {path.relative_to(ROOT)}")
+    b = pd.read_csv(path, dtype={"hs6": str})
     b = b[b["exporter_iso3"] == "ECU"].copy()
     b["importer_iso3"] = b["importer_iso3"].replace(ALIAS_ISO)
     b["hs6"] = b["hs6"].str.zfill(6)
@@ -267,8 +256,9 @@ def main():
     nac25 = nacional_2025()
     prov25 = provincial_2025(nac25)
     serie = serie_nacional(cat)
-    uv = valor_unitario_eurostat()
     exp = exportaciones()
+    hs_en_datos = set(exp["hs6"])
+    corr = pd.read_csv(CORRESPONDENCIA, dtype=str).fillna("")
     print(f"ESPAC 2025: {len(prov25)} cultivos con tabla provincial")
 
     productos = []
@@ -285,32 +275,37 @@ def main():
             "prov": {k: {kk: round(vv, 1) for kk, vv in v.items()} for k, v in info["provincias"].items()},
             "serie": {str(y): round(v) for y, v in sorted(s.items())},
             "nota": c["nota"] if c is not None else "",
-            "hs6": c["hs6"] if c is not None else "",
-            "hs6_desc": c["hs6_descripcion"] if c is not None else "",
-            "hs6_estado": c["estado_hs6"] if c is not None else "",
+            "hs": [],
             "export": None,
         }
-        factor = float(c["factor_espac_a_hs6"]) if c is not None and c["factor_espac_a_hs6"] else None
-        if prod["hs6"]:
-            e = exp[exp["hs6"] == prod["hs6"]]
-            if len(e):
-                anios = {}
-                for y, g in e.groupby("year"):
-                    y = int(y)
-                    dest = g.groupby("importer_iso3")["value_thousand_usd"].sum() * 1000
-                    total = float(dest.sum())
-                    a = {"total_usd": round(total), "dest": {k: round(v) for k, v in dest.items() if v >= 1}}
-                    if "quantity_tonnes" in g.columns and g["quantity_tonnes"].notna().any():
-                        a["ton"] = round(float(g["quantity_tonnes"].sum()))
-                        a["ton_fuente"] = "BACI (cantidad reportada)"
-                    elif (prod["hs6"], y) in uv:
-                        a["usd_kg"] = round(uv[(prod["hs6"], y)], 3)
-                        a["ton"] = round(total / (uv[(prod["hs6"], y)] * 1000))
-                        a["ton_fuente"] = "Estimada: valor BACI ÷ precio unitario UE (Eurostat)"
-                    if "ton" in a and factor and str(y) in prod["serie"]:
-                        a["pct_exportado"] = round(a["ton"] / factor / prod["serie"][str(y)] * 100, 1)
-                    anios[str(y)] = a
-                prod["export"] = anios
+        filas = corr[corr["espac_nombre"] == espac]
+        usar = []
+        for _, r in filas.iterrows():
+            prod["hs"].append({
+                "hs6": r["hs6"], "desc": r["hs6_descripcion"], "forma": r["forma"],
+                "factor": float(r["factor_eq_primario"]) if r["factor_eq_primario"] else None,
+                "fuente": r["fuente_factor"], "confianza": r["confianza"],
+                "suma": r["sumar_en_mapa"] == "si", "nota": r["nota"],
+                "en_datos": r["hs6"] in hs_en_datos,
+            })
+            if r["sumar_en_mapa"] == "si":
+                usar.append(r["hs6"])
+        e = exp[exp["hs6"].isin(usar)]
+        if len(e):
+            anios = {}
+            for y, g in e.groupby("year"):
+                dest = g.groupby("importer_iso3")["value_thousand_usd"].sum() * 1000
+                por_hs = g.groupby("hs6")["value_thousand_usd"].sum() * 1000
+                a = {"total_usd": round(float(dest.sum())),
+                     "dest": {k: round(v) for k, v in dest.items() if v >= 1},
+                     "por_hs": {k: round(v) for k, v in por_hs.items() if v >= 1}}
+                if "quantity_tonnes" in g.columns and g["quantity_tonnes"].notna().any():
+                    fac = {h["hs6"]: h["factor"] for h in prod["hs"]}
+                    q = g.groupby("hs6")["quantity_tonnes"].sum(min_count=1).dropna()
+                    a["ton_por_hs"] = {k: round(float(v)) for k, v in q.items()}
+                    a["eq_primario_t"] = round(float(sum(v * fac[k] for k, v in q.items() if fac.get(k))))
+                anios[str(int(y))] = a
+            prod["export"] = anios
         productos.append(prod)
 
     con_exp = [p for p in productos if p["export"]]
@@ -330,7 +325,7 @@ def main():
           f"{len(con_exp)} productos con exportaciones, {len(sin_exp)} solo producción")
     for p in con_exp:
         a = p["export"].get("2024", {})
-        print(f"  {p['nombre']:<18} 2024 USD {a.get('total_usd',0)/1e6:8.1f} M  t_est {a.get('ton','-')}  %exp {a.get('pct_exportado','-')}")
+        print(f"  {p['nombre']:<18} 2024 USD {a.get('total_usd',0)/1e6:8.1f} M  HS con datos: {sorted(a.get('por_hs',{}))}")
 
 
 if __name__ == "__main__":
