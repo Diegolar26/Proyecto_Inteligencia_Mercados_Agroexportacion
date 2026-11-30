@@ -333,6 +333,29 @@ Archivos clave:
 - `powerbi/checklist_implementacion.md`
 - `powerbi/theme_agroexportacion.json`
 
+## 12b. Mapa de producción y exportación
+
+`mapa/mapa_productos_ecuador.html` es un HTML autocontenido. Muestra la producción por provincia (ESPAC 2025) y los destinos de exportación (BACI) de cada cultivo. Se regenera con `python src/build_mapa_productos.py`.
+
+**Correspondencia cultivo ESPAC ↔ HS6** (`data/templates/correspondencia_espac_hs6.csv`): vincula cada cultivo con sus códigos de exportación, en fresco y procesados (p. ej. cacao → 1801-1806, café → 0901 y 2101, arroz → 1006.10-1006.40, palma → 1511). Cada fila trae:
+
+- el factor a equivalente primario (ICCO, ICO, FAO *Technical Conversion Factors*);
+- el nivel de confianza;
+- si se suma o no en el mapa (los coproductos no se suman, para no contar dos veces).
+
+Los códigos FCL de FAO se pusieron de memoria y hay que verificarlos en FAOSTAT antes de usarlos en un cruce.
+
+Para cargar todos esos códigos desde el zip de BACI sin tocar la base del modelo:
+
+```bash
+python src/baci_ingest.py --baci-root <carpeta BACI> --start-year 2017 --end-year 2024 \
+  --hs6-desde-correspondencia data/templates/correspondencia_espac_hs6.csv \
+  --solo-exportador 218 --sin-tabla-trade \
+  --output-flows data/raw/baci_flujos_ecuador_correspondencia.csv
+```
+
+Si ese archivo existe, el mapa lo usa en lugar de `baci_filtered_flows.csv`. Además conserva la cantidad (`q`, en toneladas), con lo que se calculan las toneladas en equivalente de cultivo.
+
 ## 13. Estado actual del repositorio
 
 Este repositorio contiene:

@@ -59,7 +59,9 @@ td.r,th.r{text-align:right}
 .barcell div{height:8px;border-radius:0 4px 4px 0;background:var(--bar)}
 .barcell.e div{background:var(--e4)}
 .empty{padding:28px 12px;text-align:center;color:var(--ink2);border:1px dashed var(--axis);border-radius:10px;margin-top:8px}
+code{overflow-wrap:anywhere}
 .notes{margin-top:16px}
+#tabHS td{white-space:normal}#tabHS .r{white-space:nowrap}#tabHS td:first-child{white-space:nowrap}
 .notes h2{font-size:16px;margin:0 0 6px}
 .notes ul{margin:6px 0 0;padding-left:20px;color:var(--ink2);font-size:13.5px}
 .notes li{margin:3px 0}
@@ -80,7 +82,7 @@ td.r,th.r{text-align:right}
 <body>
 <div class="wrap">
   <h1>¿Dónde se produce y a dónde se exporta?</h1>
-  <p class="sub">Escoge un producto: el mapa de Ecuador muestra cuánto produce cada provincia (INEC ESPAC 2025) y el mapa mundial muestra a qué países se exporta y qué parte de la producción nacional sale del país (BACI/CEPII).</p>
+  <p class="sub">Escoge un producto: el mapa de Ecuador muestra cuánto produce cada provincia (INEC ESPAC 2025) y el mapa mundial muestra a qué países se exporta, sumando el producto fresco y sus elaborados (BACI/CEPII).</p>
 
   <div class="controls">
     <label>Producto <select id="selProd"></select></label>
@@ -91,8 +93,8 @@ td.r,th.r{text-align:right}
   <div class="kpis">
     <div class="kpi"><div class="l">Producción nacional 2025</div><div class="v" id="kProd">–</div><div class="n" id="kProdN">INEC ESPAC</div></div>
     <div class="kpi"><div class="l">Exportaciones <span class="yr"></span></div><div class="v" id="kExp">–</div><div class="n" id="kExpN">BACI, valor FOB/CIF conciliado</div></div>
-    <div class="kpi"><div class="l">Toneladas exportadas <span class="yr"></span></div><div class="v" id="kTon">–</div><div class="n" id="kTonN"></div></div>
-    <div class="kpi"><div class="l">% de la producción que se exporta <span class="yr"></span></div><div class="v" id="kPct">–</div><div class="n" id="kPctN"></div></div>
+    <div class="kpi"><div class="l">Principal destino <span class="yr"></span></div><div class="v" id="kTon">–</div><div class="n" id="kTonN"></div></div>
+    <div class="kpi"><div class="l">Parte procesada del valor exportado <span class="yr"></span></div><div class="v" id="kPct">–</div><div class="n" id="kPctN"></div></div>
   </div>
 
   <div class="grid">
@@ -115,15 +117,21 @@ td.r,th.r{text-align:right}
   </div>
 
   <section class="card notes">
+    <h2>Códigos HS vinculados a este cultivo</h2>
+    <p class="cap">Qué se cuenta como exportación del cultivo. Factor = toneladas del cultivo (como lo mide ESPAC) por tonelada exportada del código. “Se suma” indica si entra al mapa mundial.</p>
+    <div style="overflow-x:auto"><table id="tabHS"></table></div>
+  </section>
+
+  <section class="card notes">
     <h2>Supuestos y advertencias</h2>
     <div id="prodNote"></div>
     <ul>
-      <li><b>Unidades.</b> Producción en toneladas métricas (t) de ESPAC, en la forma que mide INEC (p. ej. cacao en almendra seca, café en grano oro, arroz en cáscara, fruta fresca). Exportaciones en dólares (BACI). Para el % exportado hace falta pasar dólares a toneladas.</li>
-      <li><b>Toneladas exportadas = estimación.</b> El archivo BACI del repo solo trae valor (miles de USD), no cantidad. Se dividió el valor por el precio unitario (USD/kg) de lo que la UE importa desde Ecuador según Eurostat (EUR→USD con el promedio anual BCE). Por eso solo hay toneladas y % para 2023 y 2024. El precio UE incluye flete (CIF), así que <b>tiende a subestimar</b> las toneladas hacia otros destinos más baratos. Cuando el ETL de BACI conserve la columna de cantidad (<code>q</code>), el script la usa automáticamente.</li>
-      <li><b>% exportado</b> = t exportadas ÷ factor de conversión ÷ producción nacional ESPAC del mismo año. Si pasa de 100 % se marca: suele indicar que ESPAC subestima la producción, que hay reexportación o que el precio usado es demasiado alto.</li>
+      <li><b>Unidades.</b> Producción en toneladas métricas (t) de ESPAC, en la forma que mide INEC (cacao en almendra seca, café en grano oro, arroz en cáscara, fruta fresca). Exportaciones en dólares (BACI), sumando todos los códigos HS marcados “se suma”. Sumar dólares de fresco y elaborados es válido; sumar toneladas no, por eso existe el factor de equivalencia.</li>
+      <li><b>Correspondencia cultivo ↔ HS6</b> en <code>data/templates/correspondencia_espac_hs6.csv</code>. Factores de ICCO (cacao), ICO (café) y FAO <i>Technical Conversion Factors</i> (resto). Los marcados “supuesto” o de confianza baja hay que validarlos. Los coproductos (melaza, palmiste, cáscara de cacao) no se suman para no contar dos veces.</li>
+      <li><b>Canastas HS.</b> Algunos códigos mezclan varios cultivos (081090 otras frutas, 071080 otras hortalizas congeladas, 080450 mango y guayaba). Su valor es un techo, no el dato exacto del cultivo.</li>
       <li><b>Provincias.</b> Solo hay detalle provincial en los tabulados ESPAC 2025 (T12–T48); 2021–2024 son totales nacionales. Galápagos no aparece en ESPAC. Valores = monocultivo + asociado.</li>
       <li><b>Países pequeños</b> (Singapur, Hong Kong, Malta…) se dibujan como punto. Taiwán aparece en BACI como “Otros Asia”.</li>
-      <li>Fuentes: INEC ESPAC 2021–2025 (CC BY 4.0) · BACI/CEPII HS17 V202601 · Eurostat Comext DS-045409 · límites provinciales geoBoundaries (CC BY 4.0) · países Natural Earth (dominio público). Generado: <span id="gen"></span>.</li>
+      <li>Fuentes: INEC ESPAC 2021–2025 (CC BY 4.0) · BACI/CEPII HS17 V202601 · límites provinciales geoBoundaries (CC BY 4.0) · países Natural Earth (dominio público). Generado: <span id="gen"></span>.</li>
     </ul>
   </section>
 </div>
@@ -213,26 +221,31 @@ function render(){
   $("kProdN").textContent = `INEC ESPAC · ${rows.length} provincias productoras`;
   if (ex){
     $("kExp").textContent = fmtUSD(ex.total_usd);
-    $("kExpN").textContent = `BACI · ${Object.keys(ex.dest).length} destinos · HS ${p.hs6}`;
-    $("kTon").innerHTML = ex.ton!=null ? fmtT(ex.ton) + (ex.ton_fuente.startsWith("Estimada")?' <span class="flag">estimado</span>':"") : "–";
-    $("kTonN").textContent = ex.ton!=null ? (ex.usd_kg ? `${fmt(ex.usd_kg,2)} USD/kg (precio UE desde Ecuador)` : ex.ton_fuente) : "Sin precio unitario para este año";
-    if (ex.pct_exportado!=null){
-      $("kPct").innerHTML = fmt(ex.pct_exportado,1)+" %" + (ex.pct_exportado>100?' <span class="flag">> 100 %: revisar</span>':' <span class="flag">estimado</span>');
-      $("kPctN").textContent = `vs. producción ESPAC ${y}: ${fmtT(p.serie[y])}`;
-    } else { $("kPct").textContent="–"; $("kPctN").textContent = p.serie[y] ? "Sin toneladas exportadas para este año" : `ESPAC no tiene producción ${y}`; }
+    const nHS = Object.keys(ex.por_hs).length;
+    $("kExpN").textContent = `BACI · ${Object.keys(ex.dest).length} destinos · ${nHS} código${nHS>1?"s":""} HS con datos`;
+    const top1 = Object.entries(ex.dest).sort((a,b)=>b[1]-a[1])[0];
+    $("kTon").textContent = top1 ? nombrePais(top1[0]) : "–";
+    $("kTonN").textContent = top1 ? `${fmt(top1[1]/ex.total_usd*100,1)} % del valor exportado` : "";
+    const forma = Object.fromEntries(p.hs.map(h=>[h.hs6,h.forma]));
+    const proc = Object.entries(ex.por_hs).filter(([k])=>forma[k]==="procesado").reduce((t,[,v])=>t+v,0);
+    const faltan = p.hs.filter(h=>h.suma && h.forma==="procesado" && !h.en_datos).length;
+    const procConDatos = p.hs.some(h=>h.suma && h.forma==="procesado" && h.en_datos);
+    $("kPct").textContent = procConDatos ? fmt(proc/ex.total_usd*100,1)+" %" : (faltan ? "Sin datos" : "No aplica");
+    $("kPctN").textContent = faltan ? `${faltan} código${faltan>1?"s":""} procesado${faltan>1?"s":""} aún sin datos BACI` : "Sobre los códigos vinculados";
   } else {
     ["kExp","kTon","kPct"].forEach(i=>$(i).textContent="–");
-    $("kExpN").textContent = p.hs6 ? `HS ${p.hs6} sin datos en BACI del repo` : "Sin código HS6 asignado";
+    $("kExpN").textContent = p.hs.length ? `Sus ${p.hs.length} códigos HS aún no están en los datos BACI` : "Sin códigos HS vinculados";
     $("kTonN").textContent = ""; $("kPctN").textContent = "";
   }
+  drawHS(p, ex);
 
   // ---- Mundo
   const em = $("emptyMundo");
   if (!ex){
     $("tMundo").textContent = `Destinos de exportación de ${p.nombre.toLowerCase()}`;
     em.style.display="block"; mapMundo.style.display="none"; $("legMundo").innerHTML=""; $("tabMundo").innerHTML="";
-    em.innerHTML = p.hs6 ? `Este producto tiene el HS ${p.hs6} sugerido (${p.hs6_desc}), pero ese código todavía no está en <code>baci_filtered_flows.csv</code>.<br>Cuando se agregue, aparecerá aquí sin tocar el HTML.`
-      : `Todavía no tiene un código HS6 en <code>mapa_catalogo_productos.csv</code>.`;
+    em.innerHTML = p.hs.length ? `Este cultivo ya está vinculado a ${p.hs.length} código(s) HS (ver tabla abajo), pero esos códigos todavía no están en los flujos BACI del repo.<br>Se cargan con <code>python src/baci_ingest.py --hs6-desde-correspondencia …</code> y aparecen aquí sin tocar el HTML.`
+      : `Todavía no tiene códigos HS en <code>correspondencia_espac_hs6.csv</code>.`;
   } else {
     em.style.display="none"; mapMundo.style.display="block";
     $("tMundo").textContent = `Destinos de exportación de ${p.nombre.toLowerCase()}, ${y}`;
@@ -243,16 +256,14 @@ function render(){
     }
     rebindMundo(ex);
     const dr = Object.entries(ex.dest).sort((a,b)=>b[1]-a[1]), t10 = dr.slice(0,10), mxv = t10.length?t10[0][1]:1;
-    $("tabMundo").innerHTML = `<tr><th>#</th><th>País</th><th class="r">Valor</th><th class="r">% export.</th>${ex.usd_kg?'<th class="r">t est.</th>':''}<th class="barcell"></th></tr>` +
-      t10.map(([k,v],i)=>`<tr><td>${i+1}</td><td>${nombrePais(k)}</td><td class="r">${fmtUSD(v)}</td><td class="r">${fmt(v/ex.total_usd*100,1)}</td>${ex.usd_kg?`<td class="r">${fmt(v/(ex.usd_kg*1000))}</td>`:''}<td class="barcell e"><div style="width:${v/mxv*100}%"></div></td></tr>`).join("") +
+    $("tabMundo").innerHTML = `<tr><th>#</th><th>País</th><th class="r">Valor</th><th class="r">% export.</th><th class="barcell"></th></tr>` +
+      t10.map(([k,v],i)=>`<tr><td>${i+1}</td><td>${nombrePais(k)}</td><td class="r">${fmtUSD(v)}</td><td class="r">${fmt(v/ex.total_usd*100,1)}</td><td class="barcell e"><div style="width:${v/mxv*100}%"></div></td></tr>`).join("") +
       (dr.length>10 ? `<tr><td colspan="6" style="color:var(--ink2)">+ ${dr.length-10} destinos más (pasa el cursor sobre el mapa)</td></tr>` : "");
   }
 
   // nota del producto
   const notas = [];
   if (p.nota) notas.push(`<b>${p.nombre}:</b> ${p.nota}`);
-  if (p.hs6 && p.hs6_estado==="sugerido") notas.push(`El código HS ${p.hs6} es una propuesta mía, no está validado.`);
-  if (ex && ex.pct_exportado>100) notas.push(`El % exportado de ${y} pasa de 100 %: con estos datos, la producción que reporta ESPAC no alcanza para cubrir lo exportado. Toma el número como señal de inconsistencia entre fuentes, no como dato.`);
   $("prodNote").innerHTML = notas.length ? `<div class="prodnote">${notas.join("<br>")}</div>` : "";
 }
 
@@ -269,9 +280,18 @@ let mundoBound = false, curEx = null;
 function rebindMundo(ex){
   curEx = ex; if (mundoBound) return; mundoBound = true;
   for (const [k,el] of Object.entries(paisEls)) hook(el, ()=>{ const v = curEx && curEx.dest[k];
-    return v ? `<b>${nombrePais(k)}</b>${fmtUSD(v)}<br><span class="m">${fmt(v/curEx.total_usd*100,2)} % de lo exportado${curEx.usd_kg?` · ≈ ${fmtT(v/(curEx.usd_kg*1000))}`:""}</span>` : `<b>${nombrePais(k)}</b><span class="m">Sin exportaciones registradas</span>`; });
+    return v ? `<b>${nombrePais(k)}</b>${fmtUSD(v)}<br><span class="m">${fmt(v/curEx.total_usd*100,2)} % de lo exportado</span>` : `<b>${nombrePais(k)}</b><span class="m">Sin exportaciones registradas</span>`; });
 }
 
+function esc(t){ return String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function drawHS(p, ex){
+  const t = $("tabHS");
+  if (!p.hs.length){ t.innerHTML = `<tr><td style="color:var(--ink2)">Este cultivo aún no tiene códigos HS en la correspondencia.</td></tr>`; return; }
+  const yr = ex ? selY.value : "";
+  t.innerHTML = `<tr><th>HS6</th><th>Descripción</th><th>Forma</th><th class="r">Factor</th><th>Confianza</th><th>Se suma</th><th class="r">Valor ${esc(yr)}</th>${ex&&ex.ton_por_hs?'<th class="r">t exportadas</th><th class="r">t equiv. cultivo</th>':""}</tr>` +
+    p.hs.map(h=>{ const v = ex && ex.por_hs[h.hs6];
+      return `<tr><td>${esc(h.hs6)}</td><td>${esc(h.desc)}${h.nota?`<div style="font-size:12px;color:var(--ink2)">${esc(h.nota)}</div>`:""}</td><td>${esc(h.forma)}</td><td class="r">${h.factor!=null?fmt(h.factor,2):"–"}</td><td>${esc(h.confianza)}</td><td>${h.suma?"sí":"no"}</td><td class="r">${v?fmtUSD(v):(h.en_datos?"0":'<span style="color:var(--ink2)">sin datos</span>')}</td>${ex&&ex.ton_por_hs?(()=>{const q=ex.ton_por_hs[h.hs6];return `<td class="r">${q!=null?fmt(q):"–"}</td><td class="r">${q!=null&&h.factor!=null&&h.suma?fmt(q*h.factor):"–"}</td>`})():""}</tr>`; }).join("");
+}
 function drawSerie(p){
   const ys = Object.keys(p.serie).sort(), vals = ys.map(y=>p.serie[y]);
   const W=520, H=120, pad=22, bw=(W-pad*2)/ys.length, mx=Math.max(...vals);

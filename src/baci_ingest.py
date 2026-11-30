@@ -40,6 +40,7 @@ class BaciConfig:
     chunksize: int = 1_000_000
     ecuador_iso3: str = "ECU"
     value_unit_output: str = "usd"  # usd | thousand_usd
+    only_exporter_code: Optional[str] = None  # p. ej. "218" = Ecuador
 
 
 @dataclass
@@ -215,6 +216,7 @@ def _normalize_baci_chunk(chunk: pd.DataFrame, source_year: int) -> pd.DataFrame
     imp_col = _pick_col(chunk, ["j", "importer", "importer_code"])
     hs_col = _pick_col(chunk, ["k", "hs6", "product_code", "product"])
     val_col = _pick_col(chunk, ["v", "value", "trade_value"])
+    qty_col = _pick_col(chunk, ["q", "quantity"])
 
     missing = [
         name
@@ -239,6 +241,10 @@ def _normalize_baci_chunk(chunk: pd.DataFrame, source_year: int) -> pd.DataFrame
             "value_thousand_usd": chunk[val_col],
         }
     )
+    # q = cantidad en toneladas métricas (BACI). Se conserva para poder pasar a
+    # equivalente primario con los factores de la correspondencia ESPAC-HS6.
+    if qty_col is not None:
+        out["quantity_tonnes"] = pd.to_numeric(chunk[qty_col], errors="coerce")
 
     out["year"] = pd.to_numeric(out["year"], errors="coerce").fillna(source_year).astype("Int64")
     out["hs6"] = out["hs6"].astype(str).str.replace(r"\D", "", regex=True).str.zfill(6)
@@ -277,6 +283,8 @@ def load_baci_filtered_flows(config: BaciConfig) -> pd.DataFrame:
         for chunk in chunk_iter:
             norm = _normalize_baci_chunk(chunk, source_year=src.year)
             norm = norm[norm["hs6"].isin(hs6_set)]
+            if config.only_exporter_code is not None:
+                norm = norm[norm["exporter_code"] == config.only_exporter_code]
             if not norm.empty:
                 kept += len(norm)
                 frames.append(norm)
@@ -385,6 +393,23 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--start-year", type=int, default=2021)
     parser.add_argument("--end-year", type=int, default=2024)
     parser.add_argument("--hs6", nargs="+", default=DEFAULT_HS6)
+    parser.add_argument(
+        "--hs6-desde-correspondencia",
+        type=str,
+        default=None,
+        help="CSV con columna hs6 (p. ej. data/templates/correspondencia_espac_hs6.csv). Reemplaza --hs6.",
+    )
+    parser.add_argument(
+        "--solo-exportador",
+        type=str,
+        default=None,
+        help="Código numérico BACI del exportador a conservar (Ecuador = 218). Reduce el archivo de salida.",
+    )
+    parser.add_argument(
+        "--sin-tabla-trade",
+        action="store_true",
+        help="No regenera la tabla del modelo (--output-trade). Úsalo con --solo-exportador.",
+    )
     parser.add_argument("--chunksize", type=int, default=1_000_000)
     parser.add_argument("--ecuador-iso3", type=str, default="ECU")
     parser.add_argument("--value-unit-output", choices=["usd", "thousand_usd"], default="usd")
@@ -392,6 +417,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output-flows", type=str, default="data/raw/baci_filtered_flows.csv")
     parser.add_argument("--log-level", type=str, default="INFO")
     return parser.parse_args()
+
+
+def _hs6_desde_args(args: argparse.Namespace) -> tuple[str, ...]:
+    if args.hs6_desde_correspondencia:
+        corr = pd.read_csv(args.hs6_desde_correspondencia, dtype=str)
+        codes = sorted({c.strip().zfill(6) for c in corr["hs6"].dropna() if c.strip()})
+        return tuple(codes)
+    return tuple(str(x).zfill(6) for x in args.hs6)
 
 
 def main() -> None:
@@ -403,10 +436,11 @@ def main() -> None:
         baci_root=Path(args.baci_root),
         hs_revision=int(args.hs_revision),
         years=years,
-        hs6_codes=tuple(str(x).zfill(6) for x in args.hs6),
+        hs6_codes=_hs6_desde_args(args),
         chunksize=int(args.chunksize),
         ecuador_iso3=args.ecuador_iso3.upper(),
         value_unit_output=args.value_unit_output,
+        only_exporter_code=str(args.solo_exportador) if args.solo_exportador else None,
     )
 
     LOGGER.info(
@@ -426,6 +460,10 @@ def main() -> None:
 
     save_dataframe(flows_iso, Path(args.output_flows))
     LOGGER.info("Saved filtered BACI flows -> %s", args.output_flows)
+
+    if args.sin_tabla_trade:
+        LOGGER.info("--sin-tabla-trade: no se regenera %s", args.output_trade)
+        return
 
     trade = build_trade_table_from_baci(
         flows_iso,
