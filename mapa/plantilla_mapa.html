@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mapa de producción y exportación</title>
+<style>
+:root{
+  --page:#f6f6f4; --surface:#ffffff; --ink:#191919; --ink2:#5f5f5f; --line:#e4e4e0; --axis:#c2c2c2;
+  --none:#ecece8; --nodata:#f4f4f1; --hover:#191919; --warn-bg:#fff4dc; --warn-ink:#7a4b00;
+  --p1:#dff1dc; --p2:#a9dba1; --p3:#6cbf69; --p4:#2f9a46; --p5:#0f6b2e;
+  --e1:#cce3fd; --e2:#84b9f3; --e3:#338ced; --e4:#1b64be; --e5:#0e3d7e;
+  --bar:#2f9a46; --accent:#1b64be;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --page:#0d0d0d; --surface:#191919; --ink:#efefef; --ink2:#a0a0a0; --line:#303030; --axis:#474747;
+  --none:#2a2a2a; --nodata:#202020; --hover:#ffffff; --warn-bg:#3a2c0d; --warn-ink:#f5c66b;
+  --p1:#16351c; --p2:#1f5a2b; --p3:#2f8a40; --p4:#4fb85c; --p5:#8fdc8f;
+  --e1:#132c4d; --e2:#1757ac; --e3:#2f7fe0; --e4:#6aabf1; --e5:#b6d5f8;
+  --bar:#4fb85c; --accent:#6aabf1;
+}}
+:root[data-theme="dark"]{
+  --page:#0d0d0d; --surface:#191919; --ink:#efefef; --ink2:#a0a0a0; --line:#303030; --axis:#474747;
+  --none:#2a2a2a; --nodata:#202020; --hover:#ffffff; --warn-bg:#3a2c0d; --warn-ink:#f5c66b;
+  --p1:#16351c; --p2:#1f5a2b; --p3:#2f8a40; --p4:#4fb85c; --p5:#8fdc8f;
+  --e1:#132c4d; --e2:#1757ac; --e3:#2f7fe0; --e4:#6aabf1; --e5:#b6d5f8;
+  --bar:#4fb85c; --accent:#6aabf1;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:24px;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--ink2);margin:0 0 18px;max-width:820px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-bottom:16px}
+.controls label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink2);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+select{font:inherit;font-size:15px;padding:8px 10px;border-radius:8px;border:1px solid var(--axis);background:var(--surface);color:var(--ink);min-width:220px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi .l{font-size:12px;color:var(--ink2)}
+.kpi .v{font-size:24px;font-weight:650;margin-top:2px}
+.kpi .n{font-size:12px;color:var(--ink2);margin-top:2px}
+.flag{display:inline-block;font-size:11px;font-weight:650;padding:1px 6px;border-radius:999px;background:var(--warn-bg);color:var(--warn-ink);vertical-align:middle;margin-left:4px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.card h2{font-size:16px;margin:0}
+.card .cap{font-size:13px;color:var(--ink2);margin:2px 0 8px}
+svg.map{width:100%;height:auto;display:block}
+svg.map path{stroke:var(--surface);stroke-width:.8;vector-effect:non-scaling-stroke;cursor:pointer}
+svg.map path.on{stroke:var(--hover);stroke-width:1.6}
+svg.map circle{stroke:var(--surface);stroke-width:1;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink2);margin:6px 0 4px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:14px;height:10px;border-radius:3px;display:inline-block;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+th{font-weight:600;color:var(--ink2);text-align:left;border-bottom:1px solid var(--axis);padding:4px 6px}
+td{border-bottom:1px solid var(--line);padding:4px 6px}
+td.r,th.r{text-align:right}
+.barcell{width:34%}
+.barcell div{height:8px;border-radius:0 4px 4px 0;background:var(--bar)}
+.barcell.e div{background:var(--e4)}
+.empty{padding:28px 12px;text-align:center;color:var(--ink2);border:1px dashed var(--axis);border-radius:10px;margin-top:8px}
+.notes{margin-top:16px}
+.notes h2{font-size:16px;margin:0 0 6px}
+.notes ul{margin:6px 0 0;padding-left:20px;color:var(--ink2);font-size:13.5px}
+.notes li{margin:3px 0}
+.notes .prodnote{background:var(--warn-bg);color:var(--warn-ink);border-radius:10px;padding:10px 12px;font-size:13.5px;margin:6px 0}
+#tip{position:fixed;pointer-events:none;z-index:9;background:var(--surface);color:var(--ink);border:1px solid var(--axis);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.18);display:none;max-width:280px}
+#tip b{display:block;margin-bottom:2px}
+#tip .m{color:var(--ink2)}
+.serie{margin-top:10px}
+.serie svg{width:100%;height:auto;display:block}
+.serie text{font-size:11px;fill:var(--ink2)}
+.serie .val{fill:var(--ink);font-weight:600}
+.theme{margin-left:auto;font-size:13px;background:none;border:1px solid var(--axis);color:var(--ink2);border-radius:8px;padding:6px 10px;cursor:pointer}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.barcell{display:none}}
+@media (max-width:420px){.kpi .v{font-size:20px}select{min-width:0;width:100%}.controls label{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>¿Dónde se produce y a dónde se exporta?</h1>
+  <p class="sub">Escoge un producto: el mapa de Ecuador muestra cuánto produce cada provincia (INEC ESPAC 2025) y el mapa mundial muestra a qué países se exporta y qué parte de la producción nacional sale del país (BACI/CEPII).</p>
+
+  <div class="controls">
+    <label>Producto <select id="selProd"></select></label>
+    <label>Año de exportación <select id="selYear"></select></label>
+    <button class="theme" id="btnTheme" type="button">Tema claro/oscuro</button>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="l">Producción nacional 2025</div><div class="v" id="kProd">–</div><div class="n" id="kProdN">INEC ESPAC</div></div>
+    <div class="kpi"><div class="l">Exportaciones <span class="yr"></span></div><div class="v" id="kExp">–</div><div class="n" id="kExpN">BACI, valor FOB/CIF conciliado</div></div>
+    <div class="kpi"><div class="l">Toneladas exportadas <span class="yr"></span></div><div class="v" id="kTon">–</div><div class="n" id="kTonN"></div></div>
+    <div class="kpi"><div class="l">% de la producción que se exporta <span class="yr"></span></div><div class="v" id="kPct">–</div><div class="n" id="kPctN"></div></div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2 id="tEcu">Producción por provincia</h2>
+      <p class="cap">Color = participación de la provincia en la producción nacional, 2025.</p>
+      <div class="legend" id="legEcu"></div>
+      <svg class="map" id="mapEcu" role="img" aria-label="Mapa de Ecuador por provincias"></svg>
+      <table id="tabEcu"></table>
+      <div class="serie" id="serie"></div>
+    </section>
+    <section class="card">
+      <h2 id="tMundo">Destinos de exportación</h2>
+      <p class="cap" id="capMundo">Color = participación del país en las exportaciones ecuatorianas del producto.</p>
+      <div class="legend" id="legMundo"></div>
+      <svg class="map" id="mapMundo" role="img" aria-label="Mapa mundial de destinos de exportación"></svg>
+      <div id="emptyMundo" class="empty" style="display:none"></div>
+      <table id="tabMundo"></table>
+    </section>
+  </div>
+
+  <section class="card notes">
+    <h2>Supuestos y advertencias</h2>
+    <div id="prodNote"></div>
+    <ul>
+      <li><b>Unidades.</b> Producción en toneladas métricas (t) de ESPAC, en la forma que mide INEC (p. ej. cacao en almendra seca, café en grano oro, arroz en cáscara, fruta fresca). Exportaciones en dólares (BACI). Para el % exportado hace falta pasar dólares a toneladas.</li>
+      <li><b>Toneladas exportadas = estimación.</b> El archivo BACI del repo solo trae valor (miles de USD), no cantidad. Se dividió el valor por el precio unitario (USD/kg) de lo que la UE importa desde Ecuador según Eurostat (EUR→USD con el promedio anual BCE). Por eso solo hay toneladas y % para 2023 y 2024. El precio UE incluye flete (CIF), así que <b>tiende a subestimar</b> las toneladas hacia otros destinos más baratos. Cuando el ETL de BACI conserve la columna de cantidad (<code>q</code>), el script la usa automáticamente.</li>
+      <li><b>% exportado</b> = t exportadas ÷ factor de conversión ÷ producción nacional ESPAC del mismo año. Si pasa de 100 % se marca: suele indicar que ESPAC subestima la producción, que hay reexportación o que el precio usado es demasiado alto.</li>
+      <li><b>Provincias.</b> Solo hay detalle provincial en los tabulados ESPAC 2025 (T12–T48); 2021–2024 son totales nacionales. Galápagos no aparece en ESPAC. Valores = monocultivo + asociado.</li>
+      <li><b>Países pequeños</b> (Singapur, Hong Kong, Malta…) se dibujan como punto. Taiwán aparece en BACI como “Otros Asia”.</li>
+      <li>Fuentes: INEC ESPAC 2021–2025 (CC BY 4.0) · BACI/CEPII HS17 V202601 · Eurostat Comext DS-045409 · límites provinciales geoBoundaries (CC BY 4.0) · países Natural Earth (dominio público). Generado: <span id="gen"></span>.</li>
+    </ul>
+  </section>
+</div>
+<div id="tip"></div>
+
+<script>
+const DATA = /*__DATA__*/null;
+const fmt = (v, d=0) => v==null||isNaN(v) ? "–" : v.toLocaleString("es-EC",{maximumFractionDigits:d,minimumFractionDigits:0});
+const fmtT = v => v==null ? "–" : (v>=1e6 ? fmt(v/1e6,2)+" Mt" : v>=1e4 ? fmt(v/1e3,1)+" mil t" : fmt(v)+" t");
+const fmtUSD = v => v==null ? "–" : (v>=1e9 ? "US$ "+fmt(v/1e9,2)+" mil M" : v>=1e6 ? "US$ "+fmt(v/1e6,1)+" M" : v>=1e3 ? "US$ "+fmt(v/1e3,0)+" mil" : "US$ "+fmt(v));
+const NS = "http://www.w3.org/2000/svg";
+const tip = document.getElementById("tip");
+const $ = id => document.getElementById(id);
+
+// Clases fijas por participación (%) para poder comparar entre productos.
+const CL_E = [[0.0001,"p1","< 1 %"],[1,"p2","1–5 %"],[5,"p3","5–10 %"],[10,"p4","10–25 %"],[25,"p5","≥ 25 %"]];
+const CL_W = [[0.0001,"e1","< 0,5 %"],[0.5,"e2","0,5–2 %"],[2,"e3","2–5 %"],[5,"e4","5–15 %"],[15,"e5","≥ 15 %"]];
+const clase = (pct, cl) => { let c=cl[0][1]; for (const k of cl) if (pct>=k[0]) c=k[1]; return c; };
+function legend(el, cl, extra){
+  el.innerHTML = cl.map(k=>`<span><i style="background:var(--${k[1]})"></i>${k[2]}</span>`).join("") +
+    extra.map(e=>`<span><i style="background:var(--${e[0]})"></i>${e[1]}</span>`).join("");
+}
+function showTip(ev, html){ tip.innerHTML=html; tip.style.display="block"; moveTip(ev); }
+function moveTip(ev){ const w=tip.offsetWidth, h=tip.offsetHeight; let x=ev.clientX+14, y=ev.clientY+14;
+  if (x+w>innerWidth-8) x=ev.clientX-w-14; if (y+h>innerHeight-8) y=ev.clientY-h-14; tip.style.left=x+"px"; tip.style.top=y+"px"; }
+const hideTip = () => tip.style.display="none";
+function hook(el, html){ el.addEventListener("mouseenter",e=>{el.classList.add("on");el.parentNode.appendChild(el);showTip(e,html())});
+  el.addEventListener("mousemove",moveTip); el.addEventListener("mouseleave",()=>{el.classList.remove("on");hideTip()}); }
+
+// ---- construir mapas una vez
+const E = DATA.ecuador, M = DATA.mundo;
+const mapEcu = $("mapEcu"), mapMundo = $("mapMundo");
+mapEcu.setAttribute("viewBox", `0 0 ${E.w} ${E.h}`);
+mapMundo.setAttribute("viewBox", `0 ${M.y0} ${M.w} ${M.h}`);
+const gb = E.galapagos_box, box = document.createElementNS(NS,"rect");
+Object.entries({x:gb[0],y:gb[1],width:gb[2],height:gb[3],rx:6,fill:"none",stroke:"var(--axis)","stroke-dasharray":"3 3"}).forEach(([k,v])=>box.setAttribute(k,v));
+mapEcu.appendChild(box);
+const gl = document.createElementNS(NS,"text"); gl.textContent="Galápagos (fuera de escala)";
+Object.entries({x:gb[0],y:gb[1]+gb[3]+16,fill:"var(--ink2)","font-size":"13"}).forEach(([k,v])=>gl.setAttribute(k,v)); mapEcu.appendChild(gl);
+const provEls = {};
+for (const [k,p] of Object.entries(E.prov)){ const el=document.createElementNS(NS,"path"); el.setAttribute("d",p.d); mapEcu.appendChild(el); provEls[k]=el; }
+const paisEls = {};
+for (const [k,p] of Object.entries(M.paises)){ const el=document.createElementNS(NS,"path"); el.setAttribute("d",p.d); mapMundo.appendChild(el); paisEls[k]=el; }
+for (const [k,p] of Object.entries(M.puntos)){ const el=document.createElementNS(NS,"circle"); el.setAttribute("cx",p.x); el.setAttribute("cy",p.y); el.setAttribute("r",4); mapMundo.appendChild(el); paisEls[k]=el; }
+const nombrePais = iso => (M.paises[iso]||M.puntos[iso]||{}).nombre || iso;
+
+// ---- selectores
+const sel = $("selProd"), selY = $("selYear");
+const g1 = document.createElement("optgroup"); g1.label = "Con datos de exportación";
+const g2 = document.createElement("optgroup"); g2.label = "Solo producción (sin HS6 o sin comercio cargado)";
+DATA.productos.forEach((p,i)=>{ const o=document.createElement("option"); o.value=i; o.textContent=p.nombre; (p.export?g1:g2).appendChild(o); });
+sel.append(g1,g2);
+$("gen").textContent = DATA.generado;
+
+function render(){
+  const p = DATA.productos[+sel.value];
+  // años
+  const years = p.export ? Object.keys(p.export).sort() : [];
+  const prevY = selY.value;
+  selY.innerHTML = years.length ? years.map(y=>`<option>${y}</option>`).join("") : "<option>—</option>";
+  selY.disabled = !years.length;
+  if (years.includes(prevY)) selY.value = prevY; else if (years.length) selY.value = years[years.length-1];
+  const y = selY.value, ex = p.export ? p.export[y] : null;
+  document.querySelectorAll(".yr").forEach(s=>s.textContent = ex ? y : "");
+
+  // ---- Ecuador
+  const nac = p.serie["2025"];
+  $("tEcu").textContent = `Producción de ${p.nombre.toLowerCase()} por provincia, 2025`;
+  legend($("legEcu"), CL_E, [["none","Sin producción registrada"],["nodata","Sin dato (Galápagos)"]]);
+  for (const [k,el] of Object.entries(provEls)){
+    const d = p.prov[k], name = E.prov[k].nombre;
+    const pct = d && nac ? d.produccion_tm/nac*100 : 0;
+    const c = k==="GALAPAGOS" ? "nodata" : (d && d.produccion_tm>0 ? clase(pct,CL_E) : "none");
+    el.setAttribute("fill", `var(--${c})`);
+  }
+  rebindEcu(p, nac);
+
+  const rows = Object.entries(p.prov).filter(([,d])=>d.produccion_tm>0).sort((a,b)=>b[1].produccion_tm-a[1].produccion_tm);
+  const top = rows.slice(0,8), mx = top.length ? top[0][1].produccion_tm : 1;
+  $("tabEcu").innerHTML = `<tr><th>Provincia</th><th class="r">Producción</th><th class="r">% nac.</th><th class="barcell"></th></tr>` +
+    top.map(([k,d])=>`<tr><td>${E.prov[k]?E.prov[k].nombre:k}</td><td class="r">${fmtT(d.produccion_tm)}</td><td class="r">${fmt(d.produccion_tm/nac*100,1)}</td><td class="barcell"><div style="width:${d.produccion_tm/mx*100}%"></div></td></tr>`).join("") +
+    (rows.length>8 ? `<tr><td colspan="4" style="color:var(--ink2)">+ ${rows.length-8} provincias más (ver mapa)</td></tr>` : "");
+  drawSerie(p);
+
+  // KPIs
+  $("kProd").textContent = fmtT(nac);
+  $("kProdN").textContent = `INEC ESPAC · ${rows.length} provincias productoras`;
+  if (ex){
+    $("kExp").textContent = fmtUSD(ex.total_usd);
+    $("kExpN").textContent = `BACI · ${Object.keys(ex.dest).length} destinos · HS ${p.hs6}`;
+    $("kTon").innerHTML = ex.ton!=null ? fmtT(ex.ton) + (ex.ton_fuente.startsWith("Estimada")?' <span class="flag">estimado</span>':"") : "–";
+    $("kTonN").textContent = ex.ton!=null ? (ex.usd_kg ? `${fmt(ex.usd_kg,2)} USD/kg (precio UE desde Ecuador)` : ex.ton_fuente) : "Sin precio unitario para este año";
+    if (ex.pct_exportado!=null){
+      $("kPct").innerHTML = fmt(ex.pct_exportado,1)+" %" + (ex.pct_exportado>100?' <span class="flag">> 100 %: revisar</span>':' <span class="flag">estimado</span>');
+      $("kPctN").textContent = `vs. producción ESPAC ${y}: ${fmtT(p.serie[y])}`;
+    } else { $("kPct").textContent="–"; $("kPctN").textContent = p.serie[y] ? "Sin toneladas exportadas para este año" : `ESPAC no tiene producción ${y}`; }
+  } else {
+    ["kExp","kTon","kPct"].forEach(i=>$(i).textContent="–");
+    $("kExpN").textContent = p.hs6 ? `HS ${p.hs6} sin datos en BACI del repo` : "Sin código HS6 asignado";
+    $("kTonN").textContent = ""; $("kPctN").textContent = "";
+  }
+
+  // ---- Mundo
+  const em = $("emptyMundo");
+  if (!ex){
+    $("tMundo").textContent = `Destinos de exportación de ${p.nombre.toLowerCase()}`;
+    em.style.display="block"; mapMundo.style.display="none"; $("legMundo").innerHTML=""; $("tabMundo").innerHTML="";
+    em.innerHTML = p.hs6 ? `Este producto tiene el HS ${p.hs6} sugerido (${p.hs6_desc}), pero ese código todavía no está en <code>baci_filtered_flows.csv</code>.<br>Cuando se agregue, aparecerá aquí sin tocar el HTML.`
+      : `Todavía no tiene un código HS6 en <code>mapa_catalogo_productos.csv</code>.`;
+  } else {
+    em.style.display="none"; mapMundo.style.display="block";
+    $("tMundo").textContent = `Destinos de exportación de ${p.nombre.toLowerCase()}, ${y}`;
+    legend($("legMundo"), CL_W, [["none","Sin exportaciones registradas"]]);
+    for (const [k,el] of Object.entries(paisEls)){
+      const v = ex.dest[k]; const pct = v ? v/ex.total_usd*100 : 0;
+      el.setAttribute("fill", v ? `var(--${clase(pct,CL_W)})` : "var(--none)");
+    }
+    rebindMundo(ex);
+    const dr = Object.entries(ex.dest).sort((a,b)=>b[1]-a[1]), t10 = dr.slice(0,10), mxv = t10.length?t10[0][1]:1;
+    $("tabMundo").innerHTML = `<tr><th>#</th><th>País</th><th class="r">Valor</th><th class="r">% export.</th>${ex.usd_kg?'<th class="r">t est.</th>':''}<th class="barcell"></th></tr>` +
+      t10.map(([k,v],i)=>`<tr><td>${i+1}</td><td>${nombrePais(k)}</td><td class="r">${fmtUSD(v)}</td><td class="r">${fmt(v/ex.total_usd*100,1)}</td>${ex.usd_kg?`<td class="r">${fmt(v/(ex.usd_kg*1000))}</td>`:''}<td class="barcell e"><div style="width:${v/mxv*100}%"></div></td></tr>`).join("") +
+      (dr.length>10 ? `<tr><td colspan="6" style="color:var(--ink2)">+ ${dr.length-10} destinos más (pasa el cursor sobre el mapa)</td></tr>` : "");
+  }
+
+  // nota del producto
+  const notas = [];
+  if (p.nota) notas.push(`<b>${p.nombre}:</b> ${p.nota}`);
+  if (p.hs6 && p.hs6_estado==="sugerido") notas.push(`El código HS ${p.hs6} es una propuesta mía, no está validado.`);
+  if (ex && ex.pct_exportado>100) notas.push(`El % exportado de ${y} pasa de 100 %: con estos datos, la producción que reporta ESPAC no alcanza para cubrir lo exportado. Toma el número como señal de inconsistencia entre fuentes, no como dato.`);
+  $("prodNote").innerHTML = notas.length ? `<div class="prodnote">${notas.join("<br>")}</div>` : "";
+}
+
+let ecuBound = false, curP = null, curNac = null;
+function rebindEcu(p, nac){
+  curP = p; curNac = nac; if (ecuBound) return; ecuBound = true;
+  for (const [k,el] of Object.entries(provEls)) hook(el, ()=>{
+    const d = curP.prov[k], name = E.prov[k].nombre, pct = d && curNac ? d.produccion_tm/curNac*100 : 0;
+    return k==="GALAPAGOS" ? `<b>${name}</b><span class="m">ESPAC no publica datos de Galápagos.</span>` :
+      d && d.produccion_tm>0 ? `<b>${name}</b>${fmtT(d.produccion_tm)} producidas<br><span class="m">${fmt(pct,1)} % del total nacional · ${fmt(d.sup_cosechada_ha)} ha cosechadas · ${fmtT(d.ventas_tm)} vendidas</span>`
+        : `<b>${name}</b><span class="m">Sin producción registrada en 2025.</span>`; });
+}
+let mundoBound = false, curEx = null;
+function rebindMundo(ex){
+  curEx = ex; if (mundoBound) return; mundoBound = true;
+  for (const [k,el] of Object.entries(paisEls)) hook(el, ()=>{ const v = curEx && curEx.dest[k];
+    return v ? `<b>${nombrePais(k)}</b>${fmtUSD(v)}<br><span class="m">${fmt(v/curEx.total_usd*100,2)} % de lo exportado${curEx.usd_kg?` · ≈ ${fmtT(v/(curEx.usd_kg*1000))}`:""}</span>` : `<b>${nombrePais(k)}</b><span class="m">Sin exportaciones registradas</span>`; });
+}
+
+function drawSerie(p){
+  const ys = Object.keys(p.serie).sort(), vals = ys.map(y=>p.serie[y]);
+  const W=520, H=120, pad=22, bw=(W-pad*2)/ys.length, mx=Math.max(...vals);
+  let s = `<svg viewBox="0 0 ${W} ${H+30}" role="img" aria-label="Producción nacional por año"><text x="0" y="12">Producción nacional por año (t)</text>`;
+  ys.forEach((y,i)=>{ const h = vals[i]/mx*(H-30), x = pad+i*bw+bw*0.2, w = bw*0.6, top = H-h+14;
+    s += `<path d="M${x},${H+14}V${top+4}Q${x},${top} ${x+4},${top}H${x+w-4}Q${x+w},${top} ${x+w},${top+4}V${H+14}Z" fill="var(--bar)"><title>${y}: ${fmt(vals[i])} t</title></path>`;
+    s += `<text class="val" x="${x+w/2}" y="${top-4}" text-anchor="middle">${fmtT(vals[i])}</text><text x="${x+w/2}" y="${H+28}" text-anchor="middle">${y}</text>`; });
+  s += `<line x1="${pad}" x2="${W-pad}" y1="${H+14}" y2="${H+14}" stroke="var(--axis)"/></svg>`;
+  $("serie").innerHTML = s;
+}
+
+sel.addEventListener("change", render);
+selY.addEventListener("change", render);
+$("btnTheme").addEventListener("click", ()=>{ const r=document.documentElement; const dark = r.dataset.theme ? r.dataset.theme==="dark" : matchMedia("(prefers-color-scheme: dark)").matches; r.dataset.theme = dark?"light":"dark"; });
+render();
+</script>
+</body>
+</html>
