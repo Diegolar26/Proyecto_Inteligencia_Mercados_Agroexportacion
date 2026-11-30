@@ -274,8 +274,21 @@ def run_clustering(
     return out, artifacts
 
 
-def build_rankings(df: pd.DataFrame, top_n: int = 100) -> pd.DataFrame:
+def build_rankings(df: pd.DataFrame, top_n: Optional[int] = None, year: Optional[int] = None) -> pd.DataFrame:
+    """Ranking de oportunidades: un solo anio y una fila por pais-producto.
+
+    Antes se ordenaban todas las filas de 2021-2024 juntas, por lo que el mismo
+    par pais-producto aparecia hasta 4 veces. Ahora se usa el anio mas reciente
+    (o el indicado) y se deja una fila por (partner_iso3, hs6).
+    """
     sort_cols = ["opportunity_score", "import_value_usd", "import_growth_3y"]
-    out = df.sort_values(sort_cols, ascending=[False, False, False]).head(top_n).copy()
+    ranking_year = int(df["year"].max()) if year is None else int(year)
+    out = df[df["year"] == ranking_year].copy()
+    out = out.sort_values(sort_cols, ascending=[False, False, False], na_position="last")
+    out = out.drop_duplicates(subset=["partner_iso3", "hs6"], keep="first")
+    if top_n is not None:
+        out = out.head(top_n)
+    out = out.copy()
     out.insert(0, "rank", range(1, len(out) + 1))
-    return out
+    out.insert(1, "rank_within_hs6", out.groupby("hs6").cumcount() + 1)
+    return out.reset_index(drop=True)

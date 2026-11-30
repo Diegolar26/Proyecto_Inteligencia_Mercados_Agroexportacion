@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -13,10 +14,12 @@ import pandas as pd
 LOGGER = logging.getLogger(__name__)
 
 
-PROJECT_ROOT = Path(r"C:\Users\Diego Larrea\OneDrive\Desktop\Proyecto_Inteligencia_Mercados_Agroexportacion")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PRODUCTION_SUMMARY_PATH = PROJECT_ROOT / "outputs" / "resumen_produccion_ecuador.csv"
 BACI_FLOWS_PATH = PROJECT_ROOT / "data" / "raw" / "baci_filtered_flows.csv"
-BACI_ZIP_PATH = Path(r"C:\Users\Diego Larrea\Documents\Master\11. MBD PROJECT\BASE DE DATOS\BACI_HS17_V202601.zip")
+BACI_ZIP_PATH = Path(
+    os.environ.get("AGRO_BACI_ZIP_PATH", PROJECT_ROOT / "data" / "external" / "BACI_HS17_V202601.zip")
+)
 OUTPUT_IMG = PROJECT_ROOT / "outputs" / "grafica_paises_importadores_productos_ecuatorianos.png"
 OUTPUT_IMPORTERS = PROJECT_ROOT / "outputs" / "top10_importadores_productos_ecuatorianos.csv"
 OUTPUT_DETAIL = PROJECT_ROOT / "outputs" / "importaciones_ecuador_por_pais_producto.csv"

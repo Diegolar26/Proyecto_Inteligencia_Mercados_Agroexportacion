@@ -1,9 +1,9 @@
 ﻿cluster_kmeans,numero_observaciones,demanda_promedio_usd,crecimiento_promedio_importaciones,participacion_promedio_ecuador,interpretacion_cluster
-0,3044,21647438.982588697,9.79591576579053,0.004303178844694489,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
-1,116,73828483.72413793,0.899202089553758,0.8276875375464187,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
-2,428,29495459.135514017,,0.01489405881070943,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
-3,1,113613.0,18934.5,0.0,Mercados emergentes con dinamismo alto; utiles para exploracion comercial.
-4,19,3686722907.736842,0.6155249414438592,0.042238066831496314,Mercados grandes con baja presencia de Ecuador; alto potencial de expansion.
-5,91,973384514.5824176,0.5254272965775449,0.06297628586757544,Mercados grandes con baja presencia de Ecuador; alto potencial de expansion.
-6,3,8608922.333333334,4137.4454206479995,0.0,Mercados emergentes con dinamismo alto; utiles para exploracion comercial.
-7,120,104954162.00833334,41.211809447009344,0.4295765053491006,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
+0,5990,17960767.205676127,0.09911304874173078,0.004051967493262337,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
+1,240,71040460.49583334,0.6286424423011437,0.8077444683527824,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
+2,470,53087016.22978723,0.17257247325959732,0.04453315199395213,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
+3,44,3101151345.818182,0.3544980399602393,0.045098719914068726,Mercados grandes con baja presencia de Ecuador; alto potencial de expansion.
+4,189,771361059.7566137,0.3319532951744281,0.053865009684788405,Mercados grandes con baja presencia de Ecuador; alto potencial de expansion.
+5,47,33636535.127659574,11.807080806267344,0.10836575857750073,Mercados emergentes con dinamismo alto; utiles para exploracion comercial.
+6,191,67577703.59685864,0.09145986858823033,0.38561920304827046,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
+7,231,28154203.346320346,3.1250852329473853,0.003797738357018268,Mercados emergentes con dinamismo alto; utiles para exploracion comercial.

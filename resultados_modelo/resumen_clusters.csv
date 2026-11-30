@@ -1,9 +1,9 @@
 ﻿cluster_kmeans,numero_observaciones,promedio_importaciones_usd,promedio_exportaciones_usd,crecimiento_promedio,participacion_promedio_ecuador,pc1_promedio,pc2_promedio,interpretacion_cluster
-0,462,40056259.121212125,,,0.03721358740301685,1.8817738727463615,-0.46566934431520224,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
-1,2125,23963812.120470587,,10.345182864602096,0.008943791468327859,-0.16427503966660265,-0.0018469957065480162,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
-2,942,18154116.82802548,,11.887929962419557,0.0013136935515221044,-1.2980658764958801,-0.14099647947652444,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
-3,1,113613.0,,18934.5,0.0,-2.0102460511591005,-18.617709636131742,Cluster atipico con muy pocas observaciones; conviene analizarlo como nicho especial.
-4,180,74966505.30555555,,1.2272850498291323,0.7167715059643167,3.5873840395869654,-0.3162612783027449,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
-5,18,3761184423.611111,,0.641890362112351,0.0445793015482886,1.1565365983034672,10.575180402774379,Mercados grandes con baja presencia relativa de Ecuador; alta prioridad de expansion.
-6,91,995358563.7142857,,0.5166879750785176,0.06934947008667691,0.4623496410300748,2.7446035409289458,Mercados grandes donde Ecuador ya tiene presencia relevante; estrategia de consolidacion.
-7,3,8608922.333333334,,4137.4454206479995,0.0,-1.3757904786211361,-4.228214375640991,Cluster atipico con muy pocas observaciones; conviene analizarlo como nicho especial.
+0,4556,19325867.80860404,,0.06887709461389054,0.011254300575342437,0.0789842693203235,-0.1909573892563109,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
+1,480,53553306.297916666,,0.1733472601774292,0.05352620696952252,-2.334055462783139,-0.97436090368521,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
+2,313,67965642.03194888,,0.4484386696715788,0.7348952398130434,-3.4266948793437413,-0.0928337897129244,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
+3,1588,18044953.234256927,,0.30048260013023,0.0008267083587049068,1.2992362159087052,0.04438515440140122,Mercados intermedios o maduros; prioridad media y seguimiento selectivo.
+4,48,32990176.770833332,,11.715176653786221,0.12103610103298183,-1.309616498274454,6.580507185960113,Mercados emergentes con dinamismo reciente; utiles para exploracion comercial.
+5,186,32366484.741935484,,3.4817234991200876,0.011828239833446831,0.008667992881146154,1.8759821948588182,Mercados emergentes con dinamismo reciente; utiles para exploracion comercial.
+6,44,3101151345.818182,,0.3544980399602393,0.045098719914068726,-1.6267496914977024,7.102861981763126,Mercados grandes con baja presencia relativa de Ecuador; alta prioridad de expansion.
+7,187,775819018.2673796,,0.32801081913509383,0.06712717001274839,-0.5203796302071683,1.7055908547805907,Mercados grandes con baja presencia relativa de Ecuador; alta prioridad de expansion.

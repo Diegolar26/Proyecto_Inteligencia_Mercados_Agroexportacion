@@ -3,6 +3,7 @@
 import pandas as pd
 
 from .config import OUTPUTS_DIR, PROCESSED_DIR
+from .modeling import build_rankings
 
 
 def export_powerbi_tables(
@@ -18,7 +19,8 @@ def export_powerbi_tables(
             f"No existe {clustered_path}. Ejecuta primero notebooks 01 y 02."
         )
 
-    df = pd.read_csv(clustered_path)
+    df = pd.read_csv(clustered_path, dtype={"hs6": str})
+    df["hs6"] = df["hs6"].str.zfill(6)
 
     required = [
         "year",
@@ -61,11 +63,8 @@ def export_powerbi_tables(
         )
     )
 
-    ranking = dashboard_market_product.sort_values(
-        ["opportunity_score", "import_value_usd", "import_growth_3y"],
-        ascending=[False, False, False],
-    ).reset_index(drop=True)
-    ranking.insert(0, "rank", ranking.index + 1)
+    # Mismo criterio que el pipeline: ultimo anio y una fila por pais-producto.
+    ranking = build_rankings(dashboard_market_product)
 
     f1 = outputs_dir / "dashboard_market_product.csv"
     f2 = outputs_dir / "dashboard_summary_country.csv"

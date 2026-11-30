@@ -28,6 +28,40 @@ def compute_hhi(trade_df: pd.DataFrame) -> pd.DataFrame:
     return hhi
 
 
+# Crecimiento a 3 anios: solo se calcula cuando el mercado ya tenia un tamano
+# minimo en el anio base. Con bases muy pequenas (p. ej. Sri Lanka cacao: 6 USD
+# en 2021 -> 113.613 USD en 2024) el porcentaje explota (x18.934) y distorsiona
+# el ranking. Luego se recorta a los percentiles 1-99 (winsorizacion).
+GROWTH_MIN_BASE_USD = 100_000
+GROWTH_WINSOR_QUANTILES = (0.01, 0.99)
+
+
+def winsorize(series: pd.Series, lower_q: float, upper_q: float) -> pd.Series:
+    valid = series.dropna()
+    if valid.empty:
+        return series
+    lo, hi = valid.quantile(lower_q), valid.quantile(upper_q)
+    return series.clip(lower=lo, upper=hi)
+
+
+def compute_robust_growth(
+    df: pd.DataFrame,
+    periods: int = 3,
+    min_base_usd: float = GROWTH_MIN_BASE_USD,
+    quantiles: tuple = GROWTH_WINSOR_QUANTILES,
+) -> pd.Series:
+    """pct_change por (pais, HS6) con base minima y winsorizacion.
+
+    Requiere que df este ordenado por partner_iso3, hs6, year.
+    """
+    grouped = df.groupby(["partner_iso3", "hs6"], dropna=False)["import_value_usd"]
+    base_value = grouped.shift(periods)
+    growth = df["import_value_usd"] / base_value - 1
+    growth = growth.where(base_value >= min_base_usd)
+    growth = growth.replace([np.inf, -np.inf], np.nan)
+    return winsorize(growth, *quantiles)
+
+
 def build_analytic_dataset(
     trade_df: pd.DataFrame,
     tariff_df: pd.DataFrame,
@@ -47,10 +81,7 @@ def build_analytic_dataset(
     df = df.merge(supply_for_merge[["year", "hs6", "oferta_ec_tm"]], on=["year", "hs6"], how="left")
 
     df = df.sort_values(["partner_iso3", "hs6", "year"]).reset_index(drop=True)
-    df["import_growth_3y"] = (
-        df.groupby(["partner_iso3", "hs6"], dropna=False)["import_value_usd"]
-        .pct_change(periods=3)
-    )
+    df["import_growth_3y"] = compute_robust_growth(df)
 
     df["presence_gap"] = 1 - df["ecuador_share"].fillna(0)
     df["tariff_advantage"] = df["tariff_mfn"] - df["tariff_pref_ecuador"]
@@ -63,11 +94,24 @@ def build_analytic_dataset(
 
 
 def add_competitiveness_index(df: pd.DataFrame) -> pd.DataFrame:
+    """Score de oportunidad con z-scores calculados dentro de cada HS6.
+
+    Antes los z-scores mezclaban los 5 productos, por lo que el producto con
+    mercados mas grandes (cafe en EE.UU.) dominaba el ranking solo por escala.
+    Al estandarizar dentro de cada HS6 se compara cada mercado contra los
+    demas mercados del mismo producto.
+    """
     out = df.copy()
+    # El crecimiento es muy asimetrico (colas largas aun despues de winsorizar),
+    # por eso se estandariza en escala log(1 + g).
+    transformed = {"import_growth_3y": np.log1p(out["import_growth_3y"])}
     for col in ["import_value_usd", "import_growth_3y", "presence_gap", "tariff_advantage", "oferta_ec_tm"]:
-        mu = out[col].mean(skipna=True)
-        sigma = out[col].std(skipna=True)
-        out[f"z_{col}"] = (out[col] - mu) / (sigma + 1e-9)
+        values = transformed.get(col, out[col])
+        grouped = values.groupby(out["hs6"], dropna=False)
+        mu = grouped.transform(lambda s: s.mean(skipna=True))
+        sigma = grouped.transform(lambda s: s.std(skipna=True)).fillna(0)
+        z = ((values - mu) / (sigma + 1e-9)).where(sigma > 0, 0.0)
+        out[f"z_{col}"] = z.where(values.notna())
 
     out["opportunity_score"] = (
         0.30 * out["z_import_value_usd"].fillna(0)
