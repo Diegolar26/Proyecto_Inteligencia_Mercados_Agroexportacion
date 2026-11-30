@@ -356,6 +356,8 @@ python src/baci_ingest.py --baci-root <carpeta BACI> --start-year 2017 --end-yea
 
 Si ese archivo existe, el mapa lo usa en lugar de `baci_filtered_flows.csv`. Además conserva la cantidad (`q`, en toneladas), con lo que se calculan las toneladas en equivalente de cultivo.
 
+**Cultivos sin código HS6 propio** (maracuyá, tomate de árbol, brócoli congelado, mango): en el HS6 internacional van mezclados con otros productos. En cambio, la NANDINA de 10 dígitos de Ecuador sí los separa (`data/templates/correspondencia_espac_nandina.csv`). Para verlos en el mapa mundial hay que bajar del Banco Central del Ecuador las exportaciones por subpartida y país, dejar el archivo en `data/raw/bce/` (formato en `data/raw/bce/README.md`) y volver a correr `python src/build_mapa_productos.py`. Los cultivos que no tienen código propio en ninguna fuente muestran solo el mapa de provincias.
+
 ## 13. Estado actual del repositorio
 
 Este repositorio contiene:

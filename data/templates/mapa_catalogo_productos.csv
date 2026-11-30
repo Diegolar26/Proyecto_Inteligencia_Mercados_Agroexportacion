@@ -9,9 +9,9 @@ CAÑA DE AZÚCAR/ AZÚCAR (TALLO FRESCO),cana_azucar,Caña para azúcar,,
 CAÑA DE AZÚCAR/OTROS USOS (TALLO FRESCO),cana_otros,Caña otros usos (panela),,
 MANGO (FRUTA FRESCA),mango,Mango,,
 PIÑA (FRUTA FRESCA),pina,Piña,,
-MARACUYÁ (FRUTA FRESCA),maracuya,Maracuyá,,"Ni el fresco (081090) ni el jugo (200989) son exclusivos del maracuyá: son canastas de 'otras frutas'. Tómalo como techo, no como dato."
+MARACUYÁ (FRUTA FRESCA),maracuya,Maracuyá,,"En HS6 el maracuyá no tiene código propio (va en canastas de 'otras frutas'); sus exportaciones salen de las subpartidas NANDINA del BCE cuando están cargadas."
 PLÁTANO (FRUTA FRESCA),platano,Plátano,,
 PALMITO (TALLO FRESCO),palmito,Palmito,,
-BRÓCOLI (REPOLLO),brocoli,Brócoli,BROCOLI (REPOLLO),"Casi todo se exporta congelado en la canasta HS 071080 (otras hortalizas congeladas), donde en Ecuador domina el brócoli."
+BRÓCOLI (REPOLLO),brocoli,Brócoli,BROCOLI (REPOLLO),"Casi todo se exporta congelado. En HS6 va en la canasta 071080; la subpartida NANDINA 0710.80.20.00 (BCE) sí lo separa."
 ORITO (FRUTA FRESCA),orito,Orito,,Su exportación va en el mismo HS que el banano (080390) y se muestra en Banano.
-TOMATE DE ÁRBOL (FRUTA FRESCA),tomate_arbol,Tomate de árbol,,Su exportación fresca va en la canasta HS 081090 y se muestra en Maracuyá.
+TOMATE DE ÁRBOL (FRUTA FRESCA),tomate_arbol,Tomate de árbol,,"En HS6 va en la canasta 081090; la subpartida NANDINA 0810.90.30.00 (BCE) sí lo separa."

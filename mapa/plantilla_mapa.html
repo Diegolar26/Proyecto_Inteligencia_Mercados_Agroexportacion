@@ -117,7 +117,7 @@ code{overflow-wrap:anywhere}
   </div>
 
   <section class="card notes">
-    <h2>Códigos HS vinculados a este cultivo</h2>
+    <h2>Códigos de exportación vinculados a este cultivo</h2>
     <p class="cap">Qué se cuenta como exportación del cultivo. Factor = toneladas del cultivo (como lo mide ESPAC) por tonelada exportada del código. “Se suma” indica si entra al mapa mundial.</p>
     <div style="overflow-x:auto"><table id="tabHS"></table></div>
   </section>
@@ -128,10 +128,10 @@ code{overflow-wrap:anywhere}
     <ul>
       <li><b>Unidades.</b> Producción en toneladas métricas (t) de ESPAC, en la forma que mide INEC (cacao en almendra seca, café en grano oro, arroz en cáscara, fruta fresca). Exportaciones en dólares (BACI), sumando todos los códigos HS marcados “se suma”. Sumar dólares de fresco y elaborados es válido; sumar toneladas no, por eso existe el factor de equivalencia.</li>
       <li><b>Correspondencia cultivo ↔ HS6</b> en <code>data/templates/correspondencia_espac_hs6.csv</code>. Factores de ICCO (cacao), ICO (café) y FAO <i>Technical Conversion Factors</i> (resto). Los marcados “supuesto” o de confianza baja hay que validarlos. Los coproductos (melaza, palmiste, cáscara de cacao) no se suman para no contar dos veces.</li>
-      <li><b>Canastas HS.</b> Algunos códigos mezclan varios cultivos (081090 otras frutas, 071080 otras hortalizas congeladas, 080450 mango y guayaba). Su valor es un techo, no el dato exacto del cultivo.</li>
+      <li><b>Canastas HS y subpartidas NANDINA.</b> Algunos códigos HS6 mezclan varios cultivos (081090 otras frutas, 071080 otras hortalizas congeladas). Esos no se suman. Para maracuyá, tomate de árbol, brócoli y mango se usan las subpartidas NANDINA de 10 dígitos del Banco Central del Ecuador (<code>correspondencia_espac_nandina.csv</code>), que sí los separan. Si un cultivo no tiene código propio en ninguna de las dos fuentes, el mapa mundial lo indica.</li>
       <li><b>Provincias.</b> Solo hay detalle provincial en los tabulados ESPAC 2025 (T12–T48); 2021–2024 son totales nacionales. Galápagos no aparece en ESPAC. Valores = monocultivo + asociado.</li>
       <li><b>Países pequeños</b> (Singapur, Hong Kong, Malta…) se dibujan como punto. Taiwán aparece en BACI como “Otros Asia”.</li>
-      <li>Fuentes: INEC ESPAC 2021–2025 (CC BY 4.0) · BACI/CEPII HS17 V202601 · límites provinciales geoBoundaries (CC BY 4.0) · países Natural Earth (dominio público). Generado: <span id="gen"></span>.</li>
+      <li>Fuentes: INEC ESPAC 2021–2025 (CC BY 4.0) · BACI/CEPII HS17 V202601 · Banco Central del Ecuador (exportaciones por subpartida, cuando están cargadas) · límites provinciales geoBoundaries (CC BY 4.0) · países Natural Earth (dominio público). Generado: <span id="gen"></span>.</li>
     </ul>
   </section>
 </div>
@@ -176,7 +176,7 @@ for (const [k,p] of Object.entries(E.prov)){ const el=document.createElementNS(N
 const paisEls = {};
 for (const [k,p] of Object.entries(M.paises)){ const el=document.createElementNS(NS,"path"); el.setAttribute("d",p.d); mapMundo.appendChild(el); paisEls[k]=el; }
 for (const [k,p] of Object.entries(M.puntos)){ const el=document.createElementNS(NS,"circle"); el.setAttribute("cx",p.x); el.setAttribute("cy",p.y); el.setAttribute("r",4); mapMundo.appendChild(el); paisEls[k]=el; }
-const nombrePais = iso => (M.paises[iso]||M.puntos[iso]||{}).nombre || iso;
+const nombrePais = iso => (M.paises[iso]||M.puntos[iso]||{}).nombre || String(iso).replace(/^\?/,"");
 
 // ---- selectores
 const sel = $("selProd"), selY = $("selYear");
@@ -221,20 +221,21 @@ function render(){
   $("kProdN").textContent = `INEC ESPAC · ${rows.length} provincias productoras`;
   if (ex){
     $("kExp").textContent = fmtUSD(ex.total_usd);
-    const nHS = Object.keys(ex.por_hs).length;
-    $("kExpN").textContent = `BACI · ${Object.keys(ex.dest).length} destinos · ${nHS} código${nHS>1?"s":""} HS con datos`;
+    const nHS = Object.keys(ex.por_hs).length, bce = (p.fuente_export||"").startsWith("BCE");
+    $("kExpN").textContent = `${bce?"BCE":"BACI"} · ${Object.keys(ex.dest).length} destinos · ${nHS} ${bce?"subpartida":"código HS"}${nHS>1?"s":""} con datos`;
     const top1 = Object.entries(ex.dest).sort((a,b)=>b[1]-a[1])[0];
     $("kTon").textContent = top1 ? nombrePais(top1[0]) : "–";
     $("kTonN").textContent = top1 ? `${fmt(top1[1]/ex.total_usd*100,1)} % del valor exportado` : "";
     const forma = Object.fromEntries(p.hs.map(h=>[h.hs6,h.forma]));
     const proc = Object.entries(ex.por_hs).filter(([k])=>forma[k]==="procesado").reduce((t,[,v])=>t+v,0);
-    const faltan = p.hs.filter(h=>h.suma && h.forma==="procesado" && !h.en_datos).length;
-    const procConDatos = p.hs.some(h=>h.suma && h.forma==="procesado" && h.en_datos);
+    const rel = p.hs.filter(h=>!!h.nandina===bce);
+    const faltan = rel.filter(h=>h.suma && h.forma==="procesado" && !h.en_datos).length;
+    const procConDatos = rel.some(h=>h.suma && h.forma==="procesado" && h.en_datos);
     $("kPct").textContent = procConDatos ? fmt(proc/ex.total_usd*100,1)+" %" : (faltan ? "Sin datos" : "No aplica");
-    $("kPctN").textContent = faltan ? `${faltan} código${faltan>1?"s":""} procesado${faltan>1?"s":""} aún sin datos BACI` : "Sobre los códigos vinculados";
+    $("kPctN").textContent = faltan ? `${faltan} código${faltan>1?"s":""} procesado${faltan>1?"s":""} aún sin datos ${bce?"BCE":"BACI"}` : "Sobre los códigos vinculados";
   } else {
     ["kExp","kTon","kPct"].forEach(i=>$(i).textContent="–");
-    $("kExpN").textContent = p.hs.length ? `Sus ${p.hs.length} códigos HS aún no están en los datos BACI` : "Sin códigos HS vinculados";
+    $("kExpN").textContent = p.sin_codigo_propio ? "Sin código propio en las estadísticas de comercio" : "Sus códigos aún no tienen datos cargados";
     $("kTonN").textContent = ""; $("kPctN").textContent = "";
   }
   drawHS(p, ex);
@@ -244,8 +245,10 @@ function render(){
   if (!ex){
     $("tMundo").textContent = `Destinos de exportación de ${p.nombre.toLowerCase()}`;
     em.style.display="block"; mapMundo.style.display="none"; $("legMundo").innerHTML=""; $("tabMundo").innerHTML="";
-    em.innerHTML = p.hs.length ? `Este cultivo ya está vinculado a ${p.hs.length} código(s) HS (ver tabla abajo), pero esos códigos todavía no están en los flujos BACI del repo.<br>Se cargan con <code>python src/baci_ingest.py --hs6-desde-correspondencia …</code> y aparecen aquí sin tocar el HTML.`
-      : `Todavía no tiene códigos HS en <code>correspondencia_espac_hs6.csv</code>.`;
+    const nNand = p.hs.filter(h=>h.nandina).length;
+    em.innerHTML = p.sin_codigo_propio
+      ? `<b>Sin código propio.</b> ${esc(p.nombre)} no tiene un código de exportación exclusivo: en las estadísticas de comercio va mezclado con otros productos${p.hs.length?" (ver tabla de códigos abajo)":""}, así que no se puede saber a dónde va. Aquí solo se muestra su producción.`
+      : `Este cultivo ya está vinculado a ${p.hs.length} código(s)${nNand?`, ${nNand} de ellos subpartidas NANDINA del BCE`:""} (ver tabla abajo), pero aún no hay datos cargados para esos códigos.<br>${nNand?"Se cargan dejando el archivo del BCE en <code>data/raw/bce/</code>":"Se cargan con <code>python src/baci_ingest.py --hs6-desde-correspondencia …</code>"} y aparecen aquí sin tocar el HTML.`;
   } else {
     em.style.display="none"; mapMundo.style.display="block";
     $("tMundo").textContent = `Destinos de exportación de ${p.nombre.toLowerCase()}, ${y}`;
@@ -288,9 +291,9 @@ function drawHS(p, ex){
   const t = $("tabHS");
   if (!p.hs.length){ t.innerHTML = `<tr><td style="color:var(--ink2)">Este cultivo aún no tiene códigos HS en la correspondencia.</td></tr>`; return; }
   const yr = ex ? selY.value : "";
-  t.innerHTML = `<tr><th>HS6</th><th>Descripción</th><th>Forma</th><th class="r">Factor</th><th>Confianza</th><th>Se suma</th><th class="r">Valor ${esc(yr)}</th>${ex&&ex.ton_por_hs?'<th class="r">t exportadas</th><th class="r">t equiv. cultivo</th>':""}</tr>` +
+  t.innerHTML = `<tr><th>Código</th><th>Fuente</th><th>Descripción</th><th>Forma</th><th class="r">Factor</th><th>Confianza</th><th>Se suma</th><th class="r">Valor ${esc(yr)}</th>${ex&&ex.ton_por_hs?'<th class="r">t exportadas</th><th class="r">t equiv. cultivo</th>':""}</tr>` +
     p.hs.map(h=>{ const v = ex && ex.por_hs[h.hs6];
-      return `<tr><td>${esc(h.hs6)}</td><td>${esc(h.desc)}${h.nota?`<div style="font-size:12px;color:var(--ink2)">${esc(h.nota)}</div>`:""}</td><td>${esc(h.forma)}</td><td class="r">${h.factor!=null?fmt(h.factor,2):"–"}</td><td>${esc(h.confianza)}</td><td>${h.suma?"sí":"no"}</td><td class="r">${v?fmtUSD(v):(h.en_datos?"0":'<span style="color:var(--ink2)">sin datos</span>')}</td>${ex&&ex.ton_por_hs?(()=>{const q=ex.ton_por_hs[h.hs6];return `<td class="r">${q!=null?fmt(q):"–"}</td><td class="r">${q!=null&&h.factor!=null&&h.suma?fmt(q*h.factor):"–"}</td>`})():""}</tr>`; }).join("");
+      return `<tr><td>${esc(h.nandina?h.hs6.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})$/,"$1.$2.$3.$4"):h.hs6)}</td><td>${h.nandina?"BCE · NANDINA":"BACI · HS6"}</td><td>${esc(h.desc)}${h.nota?`<div style="font-size:12px;color:var(--ink2)">${esc(h.nota)}</div>`:""}</td><td>${esc(h.forma)}</td><td class="r">${h.factor!=null?fmt(h.factor,2):"–"}</td><td>${esc(h.confianza)}</td><td>${h.suma?"sí":"no"}</td><td class="r">${v?fmtUSD(v):(h.en_datos?"0":'<span style="color:var(--ink2)">sin datos</span>')}</td>${ex&&ex.ton_por_hs?(()=>{const q=ex.ton_por_hs[h.hs6];return `<td class="r">${q!=null?fmt(q):"–"}</td><td class="r">${q!=null&&h.factor!=null&&h.suma?fmt(q*h.factor):"–"}</td>`})():""}</tr>`; }).join("");
 }
 function drawSerie(p){
   const ys = Object.keys(p.serie).sort(), vals = ys.map(y=>p.serie[y]);
