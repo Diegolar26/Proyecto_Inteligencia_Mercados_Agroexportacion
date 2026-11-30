@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -12,7 +13,7 @@ import seaborn as sns
 
 LOGGER = logging.getLogger(__name__)
 
-PROJECT_ROOT = Path(r"C:\Users\Diego Larrea\OneDrive\Desktop\Proyecto_Inteligencia_Mercados_Agroexportacion")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 INTERPRETATION_DIR = PROJECT_ROOT / "interpretacion_resultados"
 RESULTS_DIR = PROJECT_ROOT / "resultados_modelo"
 TOP_MARKETS_PATH = PROJECT_ROOT / "outputs" / "predictive_top_markets_2024.csv"
@@ -20,7 +21,9 @@ TEST_PRED_PATH = RESULTS_DIR / "predicciones_test_random_forest.csv"
 METRICS_PATH = RESULTS_DIR / "metricas_clasificacion_random_forest.csv"
 CROSSWALK_PATH = PROJECT_ROOT / "data" / "templates" / "crosswalk_producto_inec_hs6.csv"
 COUNTRY_DIM_PATH = PROJECT_ROOT / "data" / "templates" / "dim_country_iso3.csv"
-BACI_ZIP_PATH = Path(r"C:\Users\Diego Larrea\Documents\Master\11. MBD PROJECT\BASE DE DATOS\BACI_HS17_V202601.zip")
+BACI_ZIP_PATH = Path(
+    os.environ.get("AGRO_BACI_ZIP_PATH", PROJECT_ROOT / "data" / "external" / "BACI_HS17_V202601.zip")
+)
 
 
 REGION_MAP = {
@@ -121,7 +124,7 @@ def metric_interpretation(metric: str, value: float) -> tuple[str, str]:
     mapping = {
         "accuracy": (
             f"El modelo clasifica correctamente el {value:.1%} de los casos del conjunto de prueba.",
-            "El sistema es confiable para una primera priorizacion de mercados.",
+            "Con pocas oportunidades reales la accuracy sobrestima el desempeno; leer junto a precision y recall.",
         ),
         "precision": (
             f"Cuando el modelo marca una oportunidad, acierta en aproximadamente el {value:.1%} de los casos.",
@@ -136,16 +139,28 @@ def metric_interpretation(metric: str, value: float) -> tuple[str, str]:
             "Permite balancear entre capturar oportunidades y evitar ruido excesivo.",
         ),
         "roc_auc": (
-            f"El ROC AUC de {value:.3f} indica alta capacidad para separar mercados atractivos y no atractivos.",
-            "El score predictivo puede usarse para ranking de oportunidades con buen poder discriminante.",
+            f"El ROC AUC de {value:.3f} indica la capacidad de separar mercados donde Ecuador gana cuota de los demas.",
+            "Debe compararse con roc_auc_naive_baseline: el aporte del modelo es la diferencia entre ambos.",
         ),
         "average_precision": (
-            f"El Average Precision de {value:.3f} confirma buen rendimiento para priorizar casos positivos.",
-            "El ranking comercial generado por el modelo es util para focalizar esfuerzos exportadores.",
+            f"El Average Precision de {value:.3f} mide la calidad del ranking para los casos positivos.",
+            "Compararlo con la tasa base y con la regla simple indica cuanto ayuda el modelo a focalizar la prospeccion.",
         ),
         "balanced_accuracy": (
             f"La balanced accuracy de {value:.3f} muestra que el modelo no depende solo de la clase mayoritaria.",
             "Aporta estabilidad en escenarios donde las oportunidades reales son menos frecuentes.",
+        ),
+        "positive_rate_test": (
+            f"Solo el {value:.1%} de los mercados del anio de prueba registran ganancia de cuota de Ecuador.",
+            "Es el acierto esperado si se eligieran mercados al azar; cualquier modelo util debe superarlo.",
+        ),
+        "roc_auc_naive_baseline": (
+            f"Una regla simple (ordenar por cuota actual de Ecuador) ya alcanza ROC AUC {value:.3f}.",
+            "Es la vara minima: el modelo solo agrega valor en la medida en que la supere.",
+        ),
+        "average_precision_naive_baseline": (
+            f"La misma regla simple obtiene Average Precision {value:.3f}.",
+            "La diferencia frente al AP del modelo es su aporte real para priorizar mercados.",
         ),
     }
     return mapping.get(metric, ("Interpretacion no definida.", "Implicacion de negocio no definida."))

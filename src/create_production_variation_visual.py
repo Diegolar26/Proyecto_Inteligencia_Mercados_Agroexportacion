@@ -5,7 +5,7 @@ import pandas as pd
 import seaborn as sns
 
 
-PROJECT_ROOT = Path(r"C:\Users\Diego Larrea\OneDrive\Desktop\Proyecto_Inteligencia_Mercados_Agroexportacion")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 SUPPLY_PATH = PROJECT_ROOT / "data" / "processed" / "inec_supply_t2_t6.csv"
 PRODUCTION_SUMMARY_PATH = PROJECT_ROOT / "outputs" / "resumen_produccion_ecuador.csv"
 OUTPUT_CSV = PROJECT_ROOT / "outputs" / "variacion_produccion_anual_productos.csv"

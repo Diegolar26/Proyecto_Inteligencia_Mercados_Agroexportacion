@@ -14,7 +14,7 @@ from sklearn.preprocessing import StandardScaler
 
 LOGGER = logging.getLogger(__name__)
 
-PROJECT_ROOT = Path(r"C:\Users\Diego Larrea\OneDrive\Desktop\Proyecto_Inteligencia_Mercados_Agroexportacion")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ANALYTIC_PATH = PROJECT_ROOT / "data" / "processed" / "analytic_base.csv"
 OUTPUT_PNG = PROJECT_ROOT / "outputs" / "grafico_pca_kmeans_capstone.png"
 OUTPUT_CSV = PROJECT_ROOT / "outputs" / "resumen_clusters_pca_kmeans.csv"

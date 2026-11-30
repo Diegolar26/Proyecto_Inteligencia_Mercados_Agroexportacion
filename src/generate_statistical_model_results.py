@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -29,14 +30,40 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 try:
-    from .predictive_opportunity_model import PredictiveConfig, build_supervised_dataset, load_analytic_base
+    from .predictive_opportunity_model import (
+        CATEGORICAL_COLS,
+        FEATURE_COLS,
+        NUMERIC_COLS,
+        PRIMARY_TARGET,
+        PredictiveConfig,
+        add_model_features,
+        build_preprocessor,
+        build_supervised_dataset,
+        fit_full_model,
+        labeled_rows,
+        load_analytic_base,
+        naive_baseline_score,
+    )
 except ImportError:  # pragma: no cover
-    from src.predictive_opportunity_model import PredictiveConfig, build_supervised_dataset, load_analytic_base
+    from src.predictive_opportunity_model import (
+        CATEGORICAL_COLS,
+        FEATURE_COLS,
+        NUMERIC_COLS,
+        PRIMARY_TARGET,
+        PredictiveConfig,
+        add_model_features,
+        build_preprocessor,
+        build_supervised_dataset,
+        fit_full_model,
+        labeled_rows,
+        load_analytic_base,
+        naive_baseline_score,
+    )
 
 
 LOGGER = logging.getLogger(__name__)
 
-PROJECT_ROOT = Path(r"C:\Users\Diego Larrea\OneDrive\Desktop\Proyecto_Inteligencia_Mercados_Agroexportacion")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = PROJECT_ROOT / "resultados_modelo"
 ANALYTIC_PATH = PROJECT_ROOT / "data" / "processed" / "analytic_base.csv"
 CLUSTERED_PATH = PROJECT_ROOT / "data" / "processed" / "dataset_clustered.csv"
@@ -44,31 +71,12 @@ SUPERVISED_PATH = PROJECT_ROOT / "data" / "processed" / "predictive_supervised_b
 CROSSWALK_PATH = PROJECT_ROOT / "data" / "templates" / "crosswalk_producto_inec_hs6.csv"
 HS6_DIM_PATH = PROJECT_ROOT / "data" / "templates" / "dim_product_hs6.csv"
 COUNTRY_DIM_PATH = PROJECT_ROOT / "data" / "templates" / "dim_country_iso3.csv"
-BACI_ZIP_PATH = Path(r"C:\Users\Diego Larrea\Documents\Master\11. MBD PROJECT\BASE DE DATOS\BACI_HS17_V202601.zip")
+BACI_ZIP_PATH = Path(
+    os.environ.get("AGRO_BACI_ZIP_PATH", PROJECT_ROOT / "data" / "external" / "BACI_HS17_V202601.zip")
+)
 
-FEATURE_COLS = [
-    "partner_iso3",
-    "hs6",
-    "year",
-    "log_import_value_usd",
-    "ecuador_share",
-    "oferta_ec_tm",
-    "presence_gap",
-    "demand_supply_gap",
-    "hhi_importadores_hs6",
-    "nonzero_ecuador_presence",
-]
-NUMERIC_COLS = [
-    "year",
-    "log_import_value_usd",
-    "ecuador_share",
-    "oferta_ec_tm",
-    "presence_gap",
-    "demand_supply_gap",
-    "hhi_importadores_hs6",
-    "nonzero_ecuador_presence",
-]
-CATEGORICAL_COLS = ["partner_iso3", "hs6"]
+# FEATURE_COLS, NUMERIC_COLS y CATEGORICAL_COLS se importan del modelo predictivo
+# para que ambos scripts usen exactamente las mismas variables.
 
 
 def setup_logging() -> None:
@@ -83,12 +91,10 @@ def ensure_results_dir() -> None:
 
 
 def load_supervised_base() -> pd.DataFrame:
-    if SUPERVISED_PATH.exists():
-        df = pd.read_csv(SUPERVISED_PATH, dtype={"hs6": str})
-    else:
-        config = PredictiveConfig()
-        analytic = load_analytic_base()
-        df = build_supervised_dataset(analytic, config)
+    # Siempre se reconstruye desde analytic_base para no usar un cache desactualizado.
+    config = PredictiveConfig()
+    analytic = load_analytic_base()
+    df = build_supervised_dataset(analytic, config)
 
     df["hs6"] = df["hs6"].astype(str).str.zfill(6)
     df["partner_iso3"] = df["partner_iso3"].astype(str).str.upper().str.strip()
@@ -100,33 +106,6 @@ def load_clustered_base() -> pd.DataFrame:
     df["hs6"] = df["hs6"].astype(str).str.zfill(6)
     df["partner_iso3"] = df["partner_iso3"].astype(str).str.upper().str.strip()
     return df
-
-
-def build_preprocessor() -> ColumnTransformer:
-    return ColumnTransformer(
-        transformers=[
-            (
-                "num",
-                Pipeline(
-                    steps=[
-                        ("imputer", SimpleImputer(strategy="median")),
-                        ("scaler", StandardScaler()),
-                    ]
-                ),
-                NUMERIC_COLS,
-            ),
-            (
-                "cat",
-                Pipeline(
-                    steps=[
-                        ("imputer", SimpleImputer(strategy="most_frequent")),
-                        ("onehot", OneHotEncoder(handle_unknown="ignore")),
-                    ]
-                ),
-                CATEGORICAL_COLS,
-            ),
-        ]
-    )
 
 
 def build_random_forest_pipeline() -> Pipeline:
@@ -141,16 +120,18 @@ def build_random_forest_pipeline() -> Pipeline:
 
 
 def fit_predictive_model(base: pd.DataFrame, config: PredictiveConfig) -> tuple[Pipeline, pd.DataFrame, pd.DataFrame]:
-    train_mask = base["year"] < config.test_year
-    test_mask = base["year"] == config.test_year
+    data = labeled_rows(base, PRIMARY_TARGET)
+    data["naive_score"] = naive_baseline_score(data, PRIMARY_TARGET, config)
+    train_mask = data["year"] < config.test_year
+    test_mask = data["year"] == config.test_year
 
-    train_df = base.loc[train_mask].copy()
-    test_df = base.loc[test_mask].copy()
+    train_df = data.loc[train_mask].copy()
+    test_df = data.loc[test_mask].copy()
 
     X_train = train_df[FEATURE_COLS]
-    y_train = train_df["target_market_attractive_t1"]
+    y_train = train_df[PRIMARY_TARGET].astype(int)
     X_test = test_df[FEATURE_COLS]
-    y_test = test_df["target_market_attractive_t1"]
+    y_test = test_df[PRIMARY_TARGET].astype(int)
 
     pipe = build_random_forest_pipeline()
     pipe.fit(X_train, y_train)
@@ -167,10 +148,12 @@ def fit_predictive_model(base: pd.DataFrame, config: PredictiveConfig) -> tuple[
             "ecuador_share",
             "presence_gap",
             "import_growth_3y",
-            "target_market_attractive_t1",
+            "naive_score",
+            PRIMARY_TARGET,
         ]
     ].copy()
-    pred_df = pred_df.rename(columns={"target_market_attractive_t1": "y_true"})
+    pred_df = pred_df.rename(columns={PRIMARY_TARGET: "y_true"})
+    pred_df["y_true"] = pred_df["y_true"].astype(int)
     pred_df["y_pred"] = y_pred
     pred_df["y_proba"] = y_proba
     return pipe, train_df, pred_df
@@ -194,7 +177,9 @@ def save_confusion_matrix(y_true: pd.Series, y_pred: pd.Series) -> pd.DataFrame:
     return cm_df
 
 
-def save_classification_metrics(y_true: pd.Series, y_pred: pd.Series, y_proba: pd.Series) -> pd.DataFrame:
+def save_classification_metrics(
+    y_true: pd.Series, y_pred: pd.Series, y_proba: pd.Series, naive_score: pd.Series
+) -> pd.DataFrame:
     metrics_df = pd.DataFrame(
         [
             {
@@ -225,13 +210,25 @@ def save_classification_metrics(y_true: pd.Series, y_pred: pd.Series, y_proba: p
                 "metric": "balanced_accuracy",
                 "value": balanced_accuracy_score(y_true, y_pred),
             },
+            {
+                "metric": "positive_rate_test",
+                "value": float(np.mean(y_true)),
+            },
+            {
+                "metric": "roc_auc_naive_baseline",
+                "value": roc_auc_score(y_true, naive_score),
+            },
+            {
+                "metric": "average_precision_naive_baseline",
+                "value": average_precision_score(y_true, naive_score),
+            },
         ]
     )
     metrics_df.to_csv(RESULTS_DIR / "metricas_clasificacion_random_forest.csv", index=False, encoding="utf-8-sig")
     return metrics_df
 
 
-def save_roc_curve(y_true: pd.Series, y_proba: pd.Series) -> None:
+def save_roc_curve(y_true: pd.Series, y_proba: pd.Series, naive_score: pd.Series) -> None:
     fpr, tpr, _ = roc_curve(y_true, y_proba)
     auc_score = roc_auc_score(y_true, y_proba)
 
@@ -239,7 +236,12 @@ def save_roc_curve(y_true: pd.Series, y_proba: pd.Series) -> None:
     curve_df.to_csv(RESULTS_DIR / "curva_roc_random_forest.csv", index=False, encoding="utf-8-sig")
 
     fig, ax = plt.subplots(figsize=(7, 5))
-    ax.plot(fpr, tpr, color="#0B3C5D", linewidth=2.5, label=f"ROC AUC = {auc_score:.3f}")
+    ax.plot(fpr, tpr, color="#0B3C5D", linewidth=2.5, label=f"Random Forest (AUC = {auc_score:.3f})")
+    nfpr, ntpr, _ = roc_curve(y_true, naive_score)
+    ax.plot(
+        nfpr, ntpr, color="#E07A1F", linewidth=1.8,
+        label=f"Regla simple: cuota actual (AUC = {roc_auc_score(y_true, naive_score):.3f})",
+    )
     ax.plot([0, 1], [0, 1], linestyle="--", color="#9AA5B1")
     ax.set_xlabel("False Positive Rate")
     ax.set_ylabel("True Positive Rate")
@@ -250,7 +252,7 @@ def save_roc_curve(y_true: pd.Series, y_proba: pd.Series) -> None:
     plt.close(fig)
 
 
-def save_precision_recall_curve(y_true: pd.Series, y_proba: pd.Series) -> None:
+def save_precision_recall_curve(y_true: pd.Series, y_proba: pd.Series, naive_score: pd.Series) -> None:
     precision, recall, _ = precision_recall_curve(y_true, y_proba)
     avg_precision = average_precision_score(y_true, y_proba)
 
@@ -258,7 +260,13 @@ def save_precision_recall_curve(y_true: pd.Series, y_proba: pd.Series) -> None:
     curve_df.to_csv(RESULTS_DIR / "curva_precision_recall_random_forest.csv", index=False, encoding="utf-8-sig")
 
     fig, ax = plt.subplots(figsize=(7, 5))
-    ax.plot(recall, precision, color="#2F7FB3", linewidth=2.5, label=f"AP = {avg_precision:.3f}")
+    ax.plot(recall, precision, color="#2F7FB3", linewidth=2.5, label=f"Random Forest (AP = {avg_precision:.3f})")
+    nprec, nrec, _ = precision_recall_curve(y_true, naive_score)
+    ax.plot(
+        nrec, nprec, color="#E07A1F", linewidth=1.8,
+        label=f"Regla simple (AP = {average_precision_score(y_true, naive_score):.3f})",
+    )
+    ax.axhline(float(np.mean(y_true)), linestyle="--", color="#9AA5B1", label="Tasa base")
     ax.set_xlabel("Recall")
     ax.set_ylabel("Precision")
     ax.set_title("Curva Precision-Recall - Random Forest")
@@ -397,21 +405,26 @@ def save_cluster_visuals_and_summary(clustered: pd.DataFrame) -> pd.DataFrame:
 
 
 def interpret_opportunity(row: pd.Series) -> str:
-    if row["predicted_opportunity_proba"] >= 0.94 and row["presence_gap"] >= 0.99:
-        return "Muy alta demanda internacional y presencia ecuatoriana minima; prioridad inmediata."
-    if row["predicted_opportunity_proba"] >= 0.90:
-        return "Mercado muy atractivo por su demanda y espacio comercial disponible para Ecuador."
-    return "Oportunidad relevante, aunque con prioridad algo menor frente a los primeros mercados."
+    share = float(row.get("ecuador_share", 0) or 0)
+    if share < 0.01:
+        return "Ecuador casi no esta presente y el modelo anticipa que puede ganar cuota: posible nicho de entrada."
+    if share < 0.10:
+        return "Presencia ecuatoriana baja con senales de ganar cuota: mercado para expandir."
+    return "Ecuador ya tiene presencia relevante y el modelo anticipa que puede seguir ganando cuota: consolidar."
 
 
 def save_top_opportunities(base: pd.DataFrame, model: Pipeline, cluster_summary: pd.DataFrame) -> pd.DataFrame:
-    current = load_analytic_base()
-    current["log_import_value_usd"] = np.log1p(current["import_value_usd"])
-    current["nonzero_ecuador_presence"] = (current["ecuador_share"].fillna(0) > 0).astype(int)
+    config = PredictiveConfig()
+    current = add_model_features(load_analytic_base())
     current_year = int(current["year"].max())
-    current = current[current["year"] == current_year].copy()
+    current = current[
+        (current["year"] == current_year) & (current["import_value_usd"] >= config.min_market_size_usd)
+    ].copy()
 
-    current["predicted_opportunity_proba"] = model.predict_proba(current[FEATURE_COLS])[:, 1]
+    # Para puntuar el anio actual se reentrena con todos los anios etiquetados
+    # (igual que predictive_opportunity_model), no solo con el set de entrenamiento.
+    full_model = fit_full_model(base, "random_forest", PRIMARY_TARGET)
+    current["predicted_opportunity_proba"] = full_model.predict_proba(current[FEATURE_COLS])[:, 1]
     current = current.sort_values(["predicted_opportunity_proba", "import_value_usd"], ascending=[False, False])
 
     clusters = load_clustered_base()
@@ -457,16 +470,7 @@ def save_top_opportunities(base: pd.DataFrame, model: Pipeline, cluster_summary:
 
 
 def save_correlation_outputs(base: pd.DataFrame) -> pd.DataFrame:
-    corr_vars = [
-        "year",
-        "log_import_value_usd",
-        "ecuador_share",
-        "oferta_ec_tm",
-        "presence_gap",
-        "demand_supply_gap",
-        "hhi_importadores_hs6",
-        "nonzero_ecuador_presence",
-    ]
+    corr_vars = list(NUMERIC_COLS)
     corr_df = base[corr_vars].corr(numeric_only=True)
     corr_df.to_csv(RESULTS_DIR / "matriz_correlacion_variables.csv", encoding="utf-8-sig")
 
@@ -482,6 +486,9 @@ def save_interpretations(metrics_df: pd.DataFrame, top10_df: pd.DataFrame, clust
     accuracy = float(metrics_df.loc[metrics_df["metric"] == "accuracy", "value"].iloc[0])
     roc_auc = float(metrics_df.loc[metrics_df["metric"] == "roc_auc", "value"].iloc[0])
     avg_precision = float(metrics_df.loc[metrics_df["metric"] == "average_precision", "value"].iloc[0])
+    roc_auc_naive = float(metrics_df.loc[metrics_df["metric"] == "roc_auc_naive_baseline", "value"].iloc[0])
+    ap_naive = float(metrics_df.loc[metrics_df["metric"] == "average_precision_naive_baseline", "value"].iloc[0])
+    base_rate = float(metrics_df.loc[metrics_df["metric"] == "positive_rate_test", "value"].iloc[0])
     top_market = top10_df.iloc[0]
     main_cluster = int(cluster_summary.sort_values("numero_observaciones", ascending=False).iloc[0]["cluster_kmeans"])
 
@@ -491,8 +498,9 @@ def save_interpretations(metrics_df: pd.DataFrame, top10_df: pd.DataFrame, clust
             "tipo": "grafico/tabla",
             "archivo": "matriz_confusion_random_forest.png / matriz_confusion_random_forest.csv",
             "interpretacion": (
-                f"El modelo clasifica correctamente la mayoria de observaciones del conjunto de prueba. "
-                f"La accuracy observada fue {accuracy:.3f}, lo que sugiere buen desempeno general."
+                f"Target: Ecuador gana mas de 0,1 pp de cuota en t+1 (mercados >= 1 M USD). "
+                f"La accuracy fue {accuracy:.3f}, pero con solo {base_rate:.0%} de positivos la accuracy "
+                f"no es la metrica relevante; conviene leer precision y recall de la clase positiva."
             ),
         },
         {
@@ -500,27 +508,29 @@ def save_interpretations(metrics_df: pd.DataFrame, top10_df: pd.DataFrame, clust
             "tipo": "tabla",
             "archivo": "metricas_clasificacion_random_forest.csv",
             "interpretacion": (
-                f"Las metricas muestran capacidad predictiva solida. El ROC AUC fue {roc_auc:.3f} y el "
-                f"Average Precision fue {avg_precision:.3f}, lo cual es especialmente relevante para ranking de oportunidades."
+                f"El Random Forest alcanza ROC AUC {roc_auc:.3f} y Average Precision {avg_precision:.3f}. "
+                f"La regla simple (ordenar por cuota actual de Ecuador) logra {roc_auc_naive:.3f} y {ap_naive:.3f}: "
+                f"el aporte real del modelo es la diferencia ({roc_auc - roc_auc_naive:+.3f} AUC, "
+                f"{avg_precision - ap_naive:+.3f} AP), frente a una tasa base de {base_rate:.0%}."
             ),
         },
         {
             "resultado": "curva_roc_random_forest",
             "tipo": "grafico",
             "archivo": "curva_roc_random_forest.png",
-            "interpretacion": "La curva ROC se ubica claramente por encima de la diagonal aleatoria, indicando buena separacion entre mercados atractivos y no atractivos.",
+            "interpretacion": "La curva ROC se compara con la regla simple (cuota actual): el modelo queda por encima en casi todo el rango, aunque la regla simple ya explica buena parte de la senal.",
         },
         {
             "resultado": "curva_precision_recall_random_forest",
             "tipo": "grafico",
             "archivo": "curva_precision_recall_random_forest.png",
-            "interpretacion": "La curva Precision-Recall confirma que el modelo conserva precision aceptable incluso al priorizar la deteccion de oportunidades positivas.",
+            "interpretacion": "En Precision-Recall la mejora sobre la regla simple es mas visible en la zona de alta precision, que es la relevante para elegir pocos mercados prioritarios.",
         },
         {
             "resultado": "importancia_variables_random_forest",
             "tipo": "grafico/tabla",
             "archivo": "importancia_variables_random_forest.png / importancia_variables_random_forest.csv",
-            "interpretacion": "La importancia de variables permite identificar que factores como demanda internacional, brecha de presencia y oferta nacional explican buena parte de la prediccion.",
+            "interpretacion": "La importancia de variables muestra que la cuota actual de Ecuador, su variacion reciente y el producto explican buena parte de la prediccion; el tamano del mercado pesa menos que en la formulacion original.",
         },
         {
             "resultado": "top10_oportunidades_predictivas",
@@ -593,13 +603,15 @@ def main() -> None:
     y_proba = test_predictions["y_proba"]
 
     LOGGER.info("Generando matriz de confusion y metricas")
+    naive_score = test_predictions["naive_score"]
     cm_df = save_confusion_matrix(y_true, y_pred)
-    metrics_df = save_classification_metrics(y_true, y_pred, y_proba)
-    save_roc_curve(y_true, y_proba)
-    save_precision_recall_curve(y_true, y_proba)
+    metrics_df = save_classification_metrics(y_true, y_pred, y_proba, naive_score)
+    save_roc_curve(y_true, y_proba, naive_score)
+    save_precision_recall_curve(y_true, y_proba, naive_score)
 
     LOGGER.info("Generando importancia de variables")
-    X_test = supervised.loc[supervised["year"] == config.test_year, FEATURE_COLS]
+    primary = labeled_rows(supervised, PRIMARY_TARGET)
+    X_test = primary.loc[primary["year"] == config.test_year, FEATURE_COLS]
     importance_df = save_feature_importance(model, X_test)
 
     LOGGER.info("Generando analisis de clusters")

@@ -1,5 +1,7 @@
 ﻿from pathlib import Path
 
+import pandas as pd
+
 from .config import (
     BACI_DIR,
     CROSSWALK_PATH,
@@ -110,8 +112,16 @@ def run_end_to_end(
         default_pref_ecuador=0.0,
     )
 
-    supply = load_supply_tables(INEC_DIRS, table_prefixes=("T2.", "T6."))
-    save_dataframe(supply, PROCESSED_DIR / "inec_supply_t2_t6.csv")
+    supply_cache = PROCESSED_DIR / "inec_supply_t2_t6.csv"
+    inec_available = all(Path(p).exists() for p in INEC_DIRS.values())
+    if inec_available or not supply_cache.exists():
+        supply = load_supply_tables(INEC_DIRS, table_prefixes=("T2.", "T6."))
+        save_dataframe(supply, supply_cache)
+    else:
+        # Sin las carpetas INEC originales se reutiliza la oferta ya procesada
+        # que vive en el repo, para poder correr el pipeline en cualquier equipo.
+        print(f"[pipeline] Carpetas INEC no encontradas; usando {supply_cache}")
+        supply = pd.read_csv(supply_cache)
 
     crosswalk = load_crosswalk(CROSSWALK_PATH)
     trade = load_wits_trade(WITS_TRADE_PATH, REQUIRED_WITS_TRADE_COLS)
@@ -121,6 +131,7 @@ def run_end_to_end(
     save_dataframe(supply_hs, PROCESSED_DIR / "supply_hs.csv")
 
     analytic = build_analytic_dataset(trade, tariff, supply_hs)
+    save_dataframe(analytic, PROCESSED_DIR / "analytic_base.csv")
     analytic = add_competitiveness_index(analytic)
 
     feature_cols = [
@@ -133,7 +144,7 @@ def run_end_to_end(
     ]
     clustered, artifacts = run_clustering(analytic, feature_cols=feature_cols)
 
-    ranking = build_rankings(clustered, top_n=200)
+    ranking = build_rankings(clustered)  # ultimo anio, una fila por pais-producto
     save_dataframe(clustered, PROCESSED_DIR / "dataset_clustered.csv")
     save_dataframe(ranking, OUTPUTS_DIR / "ranking_oportunidades_exportacion.csv")
 

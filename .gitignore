@@ -19,3 +19,6 @@ Thumbs.db
 # Duplicated packaged artifacts
 *.zip
 
+
+# Datos externos pesados (INEC, BACI) fuera del control de versiones
+data/external/

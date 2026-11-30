@@ -115,14 +115,34 @@ PCA se utilizo para:
 - facilitar la visualizacion bidimensional de clusters
 - mejorar la interpretacion grafica del espacio de mercados
 
-### 5.4 Por que no se mantuvo solo regresion para la parte predictiva
+### 5.4 Formulacion predictiva y por que se cambio el target
 
-Se probaron modelos de regresion para `import_value_usd`, pero la formulacion mas coherente con el negocio fue una **clasificacion supervisada de mercado atractivo futuro**, porque el problema central no era estimar solo el tamano del mercado sino detectar:
+La regresion de `import_value_usd` de t+1 tiene R2 alto (~0,86), pero una regla ingenua ("la demanda de t+1 es igual a la de t") obtiene exactamente el mismo R2: el tamano de un mercado casi no cambia de un anio a otro.
 
-- alta demanda futura
-- baja presencia relativa de Ecuador
+La primera clasificacion ("mercado atractivo futuro": importaciones de t+1 en el top 25% del HS6 y baja presencia de Ecuador) tenia el mismo problema. El 94% de los positivos de t+1 ya estaban en el top 25% en t, y ordenar por importaciones actuales ya daba ROC AUC 0,95. El AUC de 0,97 del Random Forest solo mejoraba esa regla en 0,02.
 
-La salida final del modelo predictivo es una **probabilidad de oportunidad**, util para ranking comercial.
+Por eso el target principal pasa a ser:
+
+- `target_ecuador_share_gain_t1` = 1 si la cuota de Ecuador en el mercado (pais, HS6) sube mas de 0,1 puntos porcentuales entre t y t+1, en mercados con importaciones >= 1 M USD en t.
+
+Mide si Ecuador gana traccion en el mercado, que es lo mas cercano a un nicho aprovechable. El target original se mantiene como referencia. Cada target se reporta siempre junto a su regla ingenua (`naive_baseline__*` en `outputs/predictive_model_comparison.csv`), para que se vea cuanto aporta el modelo.
+
+Resultados en el anio de prueba 2023 (un solo anio, 400 mercados, 15% positivos):
+
+| Target | Regla ingenua (AUC / AP) | Random Forest (AUC / AP) |
+|---|---|---|
+| Ecuador gana cuota en t+1 (principal) | 0,81 / 0,34 | 0,86 / 0,47 |
+| Mercado grande y poco atendido en t+1 (referencia) | 0,95 / 0,89 | 0,97 / 0,89 |
+
+Limitaciones: hay un solo anio de prueba, y el ranking de 2024 queda dominado por cacao y banano, que son los productos donde Ecuador gano cuota en los anios de entrenamiento. Conviene leerlo por producto (`rank_within_hs6`).
+
+La salida final del modelo predictivo es una **probabilidad de que Ecuador gane cuota**, que sirve para priorizar mercados.
+
+### 5.4.1 Ranking de oportunidades (opportunity_score)
+
+- `import_growth_3y` solo se calcula si el mercado importaba >= 100.000 USD en el anio base, y se recorta a los percentiles 1-99. Antes, Sri Lanka cacao (6 USD en 2021 -> 113.613 USD en 2024) aparecia con un crecimiento de x18.934 y ocupaba el puesto 1.
+- Los z-scores se calculan dentro de cada HS6, y el crecimiento en escala log(1+g). Asi el cafe de EE.UU. ya no domina el ranking solo por escala.
+- `ranking_oportunidades_exportacion.csv` usa solo el ultimo anio y deja una fila por pais-producto. Antes, el mismo par aparecia hasta 4 veces.
 
 ### 5.5 Por que el cruce INEC -> HS6 fue parcial
 
@@ -243,6 +263,18 @@ Instalacion:
 ```bash
 pip install -r requirements.txt
 ```
+
+### Rutas de datos
+
+Las rutas se calculan desde la carpeta del repositorio (`src/config.py`), asi que no hace falta editarlas. Los datos externos que no estan en el repo (tabulados INEC y el zip de BACI) se buscan en `data/external/`. Tambien se pueden indicar con variables de entorno:
+
+```bash
+# Windows (PowerShell)
+$env:AGRO_INEC_DIR = "C:/ruta/a/INEC"
+$env:AGRO_BACI_ZIP_PATH = "C:/ruta/a/BACI_HS17_V202601.zip"
+```
+
+Si las carpetas INEC no estan disponibles, el pipeline reutiliza `data/processed/inec_supply_t2_t6.csv`.
 
 ### Pipeline principal
 
