@@ -1,0 +1,67 @@
+Región y Provincia;; SUPERFICIE (Ha) ;; PRODUCCIÓN (Tm) ; VENTAS (Tm) 
+;; Plantada ; Cosechada ;;
+TOTAL NACIONAL;;216.152;210.518;9.274.230;9.152.903
+REGIÓN SIERRA;;18.268;17.625;552.945;550.718
+REGIÓN COSTA;;194.710;190.210;8.713.830;8.599.433
+REGIÓN AMAZÓNICA;;3.174;2.683;7.455;2.752
+ZONA NO DELIMITADA;;;;;
+;;;;;
+REGIÓN SIERRA;;;;;
+AZUAY;Solo;448;435;28.946;28.690
+;Asociado;;;;
+BOLÍVAR;Solo;2.512;2.493;17.767;17.511
+;Asociado;180;180;1.822;1.822
+CAÑAR;Solo;7.213;7.213;274.015;274.015
+;Asociado;;;;
+CARCHI;Solo;14;14;34;0
+;Asociado;;;;
+COTOPAXI;Solo;6.183;6.118;190.442;190.377
+;Asociado;126;63;634;634
+CHIMBORAZO;Solo;;;;
+;Asociado;;;;
+IMBABURA;Solo;;;;
+;Asociado;;;;
+LOJA;Solo;305;163;1.211;600
+;Asociado;795;453;1.102;128
+PICHINCHA;Solo;;;;
+;Asociado;;;;
+TUNGURAHUA;Solo;;;;
+;Asociado;;;;
+SANTO DOMINGO DE LOS TSÁCHILAS;Solo;494;494;36.973;36.940
+;Asociado;;;;
+;;;;;
+REGIÓN COSTA;;;;;
+EL ORO;Solo;36.364;34.185;1.527.835;1.472.741
+;Asociado;231;178;297;56
+ESMERALDAS;Solo;137;126;2.109;1.567
+;Asociado;;;;
+GUAYAS;Solo;75.858;75.401;3.463.242;3.431.240
+;Asociado;;;;
+LOS RÍOS;Solo;76.779;75.940;3.325.893;3.301.941
+;Asociado;;;;
+MANABÍ;Solo;989;947;16.518;14.267
+;Asociado;50;49;411;115
+SANTA ELENA;Solo;4.302;3.383;377.524;377.505
+;Asociado;;;;
+;;;;;
+REGIÓN AMAZÓNICA;;;;;
+MORONA SANTIAGO;Solo;2.229;1.847;5.664;1.955
+;Asociado;304;255;1.099;258
+NAPO;Solo;243;243;256;256
+;Asociado;325;325;426;284
+ORELLANA;Solo;;;;
+;Asociado;;;;
+PASTAZA;Solo;;;;
+;Asociado;;;;
+SUCUMBÍOS;Solo;48;;;
+;Asociado;;;;
+ZAMORA CHINCHIPE;Solo;25;13;11;
+;Asociado;;;;
+;;;;;
+ZONA NO DELIMITADA;;;;;
+ZONA NO DELIMITADA;Solo;;;;
+;Asociado;;;;
+;;;;;
+FUENTE: INSTITUTO NACIONAL DE ESTADÍSTICA Y CENSOS (INEC) ESPAC - 2025;;;;;
+;;;;;
+Nota: La tabla 13 correspondiente al cultivo de banano es el resultado de la sumatoria entre el banano de exportación y los otros bananos.;;;;;
