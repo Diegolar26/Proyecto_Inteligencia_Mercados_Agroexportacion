@@ -1,0 +1,65 @@
+Región y Provincia;; SUPERFICIE (Ha) ;; PRODUCCIÓN (Tm) ; VENTAS (Tm) 
+;; Plantada ; Cosechada ;;
+TOTAL NACIONAL;;4.247;3.576;24.472;13.258
+REGIÓN SIERRA;;2.410;2.156;8.016;6.550
+REGIÓN COSTA;;386;356;6.313;6.313
+REGIÓN AMAZÓNICA;;1.451;1.063;10.143;395
+ZONA NO DELIMITADA;;;;;
+;;;;;
+REGIÓN SIERRA;;;;;
+AZUAY;Solo;84;84;689;632
+;Asociado;;;;
+BOLÍVAR;Solo;220;165;1.284;1.156
+;Asociado;;;;
+CAÑAR;Solo;3;2;8;7
+;Asociado;;;;
+CARCHI;Solo;;;;
+;Asociado;;;;
+COTOPAXI;Solo;816;712;1.650;1.473
+;Asociado;;;;
+CHIMBORAZO;Solo;572;478;1.334;1.327
+;Asociado;;;;
+IMBABURA;Solo;126;126;299;150
+;Asociado;;;;
+LOJA;Solo;;;;
+;Asociado;;;;
+PICHINCHA;Solo;;;;
+;Asociado;;;;
+TUNGURAHUA;Solo;;;;
+;Asociado;;;;
+SANTO DOMINGO DE LOS TSÁCHILAS;Solo;589;589;2.752;1.806
+;Asociado;;;;
+;;;;;
+REGIÓN COSTA;;;;;
+EL ORO;Solo;;;;
+;Asociado;;;;
+ESMERALDAS;Solo;30;;;
+;Asociado;;;;
+GUAYAS;Solo;;;;
+;Asociado;;;;
+LOS RÍOS;Solo;355;355;6.309;6.309
+;Asociado;1;1;4;4
+MANABÍ;Solo;;;;
+;Asociado;;;;
+SANTA ELENA;Solo;;;;
+;Asociado;;;;
+;;;;;
+REGIÓN AMAZÓNICA;;;;;
+MORONA SANTIAGO;Solo;332;326;1.246;235
+;Asociado;22;16;11;
+NAPO;Solo;14;14;68;34
+;Asociado;341;65;189;118
+ORELLANA;Solo;;;;
+;Asociado;;;;
+PASTAZA;Solo;9;9;47;
+;Asociado;;;;
+SUCUMBÍOS;Solo;735;634;8.582;8
+;Asociado;;;;
+ZAMORA CHINCHIPE;Solo;;;;
+;Asociado;;;;
+;;;;;
+ZONA NO DELIMITADA;;;;;
+ZONA NO DELIMITADA;Solo;;;;
+;Asociado;;;;
+;;;;;
+FUENTE: INSTITUTO NACIONAL DE ESTADÍSTICA Y CENSOS (INEC) ESPAC - 2025;;;;;

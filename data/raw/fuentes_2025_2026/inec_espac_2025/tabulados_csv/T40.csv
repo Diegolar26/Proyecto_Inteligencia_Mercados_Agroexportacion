@@ -1,0 +1,65 @@
+Región y Provincia;; SUPERFICIE (Ha) ;; PRODUCCIÓN (Tm) ; VENTAS (Tm) 
+;; Plantada ; Cosechada ;;
+TOTAL NACIONAL;;13.965;12.827;46.533;41.678
+REGIÓN SIERRA;;13.900;12.785;46.452;41.678
+REGIÓN COSTA;;39;16;74;
+REGIÓN AMAZÓNICA;;26;26;6;
+ZONA NO DELIMITADA;;;;;
+;;;;;
+REGIÓN SIERRA;;;;;
+AZUAY;Solo;255;216;571;320
+;Asociado;70;62;122;22
+BOLÍVAR;Solo;4.356;4.066;13.640;13.096
+;Asociado;157;157;102;102
+CAÑAR;Solo;45;44;50;
+;Asociado;207;141;120;14
+CARCHI;Solo;491;485;1.239;1.217
+;Asociado;;;;
+COTOPAXI;Solo;1.164;966;4.198;3.522
+;Asociado;4;4;5;2
+CHIMBORAZO;Solo;1.192;1.060;5.053;4.731
+;Asociado;71;33;77;65
+IMBABURA;Solo;1.088;1.083;3.133;2.911
+;Asociado;61;61;60;31
+LOJA;Solo;48;40;118;69
+;Asociado;73;27;83;58
+PICHINCHA;Solo;1.654;1.584;6.580;4.673
+;Asociado;9;9;27;14
+TUNGURAHUA;Solo;2.939;2.731;11.154;10.708
+;Asociado;16;16;124;124
+SANTO DOMINGO DE LOS TSÁCHILAS;Solo;;;;
+;Asociado;;;;
+;;;;;
+REGIÓN COSTA;;;;;
+EL ORO;Solo;1;1;5;
+;Asociado;38;15;69;
+ESMERALDAS;Solo;;;;
+;Asociado;;;;
+GUAYAS;Solo;;;;
+;Asociado;;;;
+LOS RÍOS;Solo;;;;
+;Asociado;;;;
+MANABÍ;Solo;;;;
+;Asociado;;;;
+SANTA ELENA;Solo;;;;
+;Asociado;;;;
+;;;;;
+REGIÓN AMAZÓNICA;;;;;
+MORONA SANTIAGO;Solo;26;26;6;
+;Asociado;;;;
+NAPO;Solo;;;;
+;Asociado;;;;
+ORELLANA;Solo;;;;
+;Asociado;;;;
+PASTAZA;Solo;;;;
+;Asociado;;;;
+SUCUMBÍOS;Solo;;;;
+;Asociado;;;;
+ZAMORA CHINCHIPE;Solo;;;;
+;Asociado;;;;
+;;;;;
+ZONA NO DELIMITADA;;;;;
+ZONA NO DELIMITADA;Solo;;;;
+;Asociado;;;;
+;;;;;
+FUENTE: INSTITUTO NACIONAL DE ESTADÍSTICA Y CENSOS (INEC) ESPAC - 2025;;;;;
