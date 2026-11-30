@@ -1,4 +1,4 @@
-# Sistema de Inteligencia de Mercados para Agroexportacion en Ecuador
+﻿# Sistema de Inteligencia de Mercados para Agroexportacion en Ecuador
 
 Repositorio tecnico del proyecto CAPSTONE / MBD:
 
@@ -143,6 +143,25 @@ La salida final del modelo predictivo es una **probabilidad de que Ecuador gane 
 - `import_growth_3y` solo se calcula si el mercado importaba >= 100.000 USD en el anio base, y se recorta a los percentiles 1-99. Antes, Sri Lanka cacao (6 USD en 2021 -> 113.613 USD en 2024) aparecia con un crecimiento de x18.934 y ocupaba el puesto 1.
 - Los z-scores se calculan dentro de cada HS6, y el crecimiento en escala log(1+g). Asi el cafe de EE.UU. ya no domina el ranking solo por escala.
 - `ranking_oportunidades_exportacion.csv` usa solo el ultimo anio y deja una fila por pais-producto. Antes, el mismo par aparecia hasta 4 veces.
+
+### 5.4.2 Serie 2017-2024 y validacion con varios anios
+
+La base de comercio se amplio a 2017-2024 con el mismo archivo `BACI_HS17_V202601` (los anios 2021-2024 coinciden exactamente con la version anterior). La oferta INEC sigue cubriendo solo 2021-2024.
+
+Con la serie larga, el modelo se valida con origen movil: para cada anio de prueba entre 2019 y 2023 se entrena solo con los anios anteriores (`outputs/predictive_backtest_by_year.csv` y `outputs/predictive_backtest_summary.csv`).
+
+| Target (promedio 2019-2023) | Regla ingenua AUC / AP | Random Forest AUC / AP |
+|---|---|---|
+| Ecuador gana cuota en t+1 | 0,85 / 0,45 | 0,88 / 0,52 |
+| Mercado grande y poco atendido en t+1 | 0,96 / 0,92 | 0,98 / 0,93 |
+
+### 5.4.3 Modelo gravitacional y potencial exportador
+
+`src/gravity_potential_model.py` estima, para cada HS6 y cada anio, un modelo gravitacional por PPML con todos los exportadores del mundo, efectos fijos de exportador y de importador, distancia, frontera comun e idioma comun. El flujo predicho de Ecuador hacia cada pais es su potencial. La diferencia entre ese potencial y lo que realmente exporta es la brecha (`outputs/gravity_export_potential.csv`, promedio 2022-2024, mercados con potencial >= 1 M USD).
+
+- Los efectos fijos hacen que el potencial reparta la capacidad exportadora actual de Ecuador entre mercados. Por eso senala a donde vender lo que ya produce, no que productos nuevos producir.
+- En el backtest, una brecha grande no anticipa que Ecuador gane cuota al anio siguiente (los mercados donde ya esta por encima de su potencial son los que siguen creciendo). La brecha debe leerse como un indicador estrategico de mediano plazo, no como un pronostico de un anio.
+- Las covariables (`data/templates/country_geo.csv`) son aproximadas: la distancia se mide entre capitales y no se incluyen acuerdos comerciales. Con la base Gravity del CEPII en `data/external/` mejorarian.
 
 ### 5.5 Por que el cruce INEC -> HS6 fue parcial
 
@@ -304,6 +323,12 @@ py -3 -m src.generate_statistical_model_results
 
 ```bash
 py -3 -m src.generate_interpretation_results
+```
+
+### Modelo gravitacional (potencial exportador)
+
+```bash
+py -3 -m src.gravity_potential_model
 ```
 
 ### Grafico PCA + K-Means CAPSTONE
