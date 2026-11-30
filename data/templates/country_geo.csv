@@ -1,0 +1,249 @@
+iso3,country_name,lat,lon,borders,primary_language,region,subregion
+ABW,Aruba,12.526874,-70.035684,,nl,Americas,Latin America and the Caribbean
+AFG,Afghanistan,34.526011,69.177684,IRN|PAK|TKM|UZB|TJK|CHN,ps,Asia,Southern Asia
+AGO,Angola,-8.82727,13.243951,COG|COD|ZMB|NAM,pt,Africa,Sub-Saharan Africa
+AIA,Anguilla,41.559572,-98.980548,,en,Americas,Latin America and the Caribbean
+ALA,Åland Islands,60.116667,19.9,,,Europe,Northern Europe
+ALB,Albania,41.326873,19.818791,MNE|GRC|MKD|XKX,sq,Europe,Southern Europe
+AND,Andorra,42.5,1.5,FRA|ESP,ca,Europe,Southern Europe
+ANT,Antilles néerlandaises,12.12206,-68.97723,,,Americas,Latin America and the Caribbean
+ARE,United Arab Emirates,24.474796,54.370576,OMN|SAU,ar,Asia,Western Asia
+ARG,Argentina,-34.607568,-58.437089,BOL|BRA|CHL|PRY|URY,es,Americas,Latin America and the Caribbean
+ARM,Armenia,40.177612,44.512585,AZE|GEO|IRN|TUR,hy,Asia,Western Asia
+ASM,American Samoa,-14.275479,-170.70483,,en,Oceania,Polynesia
+ATF,French Southern and Antarctic Lands,-49.353677,70.243567,,fr,Africa,Sub-Saharan Africa
+ATG,Antigua and Barbuda,47.561701,-52.715149,,en,Americas,Latin America and the Caribbean
+AUS,Australia,-35.297591,149.101268,,en,Oceania,Australia and New Zealand
+AUT,Austria,48.208354,16.372504,CZE|DEU|HUN|ITA|LIE|SVK|SVN|CHE,de,Europe,Western Europe
+AZE,Azerbaijan,40.375443,49.832675,ARM|GEO|IRN|RUS|TUR,az,Asia,Western Asia
+BDI,Burundi,-3.363812,29.367503,COD|RWA|TZA,fr,Africa,Sub-Saharan Africa
+BEL,Belgium,50.846557,4.351697,FRA|DEU|LUX|NLD,nl,Europe,Western Europe
+BEN,Benin,6.499072,2.625336,BFA|NER|NGA|TGO,fr,Africa,Sub-Saharan Africa
+BES,"Bonaire, Sint Eustatius and Saba","[12.144444, -68.265556]","[17.483333, -62.983333]",,,Americas,Latin America and the Caribbean
+BFA,Burkina Faso,12.368187,-1.527094,BEN|CIV|GHA|MLI|NER|TGO,fr,Africa,Sub-Saharan Africa
+BGD,Bangladesh,23.759357,90.378814,MMR|IND,bn,Asia,Southern Asia
+BGR,Bulgaria,42.6978634,23.3221789,GRC|MKD|ROU|SRB|TUR,bg,Europe,Eastern Europe
+BHR,Bahrain,26.223504,50.582244,,ar,Asia,Western Asia
+BHS,The Bahamas,25.078346,-77.338333,,en,Americas,Latin America and the Caribbean
+BIH,Bosnia and Herzegovina,43.851977,18.386687,HRV|MNE|SRB,bs,Europe,Southern Europe
+BLM,Saint Barthélemy,17.89827,-62.85274,,,Americas,Latin America and the Caribbean
+BLR,Belarus,53.902334,27.561879,LVA|LTU|POL|RUS|UKR,be,Europe,Eastern Europe
+BLZ,Belize,17.250199,-88.770018,GTM|MEX,en,Americas,Latin America and the Caribbean
+BMU,Bermuda,32.2956076,-64.7827048,,en,Americas,Northern America
+BOL,Bolivia,-19.047725,-65.259431,ARG|BRA|CHL|PRY|PER,es,Americas,Latin America and the Caribbean
+BRA,Brazil,-10.333333,-53.2,ARG|BOL|COL|GUF|GUY|PRY|PER|SUR|URY|VEN,pt,Americas,Latin America and the Caribbean
+BRB,Barbados,13.097783,-59.618418,,en,Americas,Latin America and the Caribbean
+BRN,Brunei,4.889545,114.941757,MYS,ms,Asia,South-eastern Asia
+BTN,Bhutan,27.472762,89.629548,CHN|IND,dz,Asia,Southern Asia
+BWA,Botswana,-24.658136,25.908847,NAM|ZAF|ZMB|ZWE,en,Africa,Sub-Saharan Africa
+CAF,Central African Republic,4.390715,18.550913,CMR|TCD|COD|COG|SSD|SDN,fr,Africa,Sub-Saharan Africa
+CAN,Canada,45.421106,-75.690308,USA,en,Americas,Northern America
+CCK,Cocos (Keeling) Islands,-12.189848,96.830449,,en,Oceania,Australia and New Zealand
+CHE,Switzerland,46.948271,7.451451,AUT|FRA|ITA|LIE|DEU,de,Europe,Western Europe
+CHL,Chile,-33.4377756,-70.6504502,ARG|BOL|PER,es,Americas,Latin America and the Caribbean
+CHN,China,39.906217,116.391276,AFG|BTN|MMR|HKG|IND|KAZ|PRK|KGZ|LAO|MAC|MNG|PAK|RUS|TJK|VNM,zh,Asia,Eastern Asia
+CIV,Ivory Coast,6.809107,-5.273263,BFA|GHA|GIN|LBR|MLI,fr,Africa,Sub-Saharan Africa
+CMR,Cameroon,3.868987,11.521334,CAF|TCD|COG|GNQ|GAB|NGA,en,Africa,Sub-Saharan Africa
+COD,Democratic Republic of the Congo,-4.321706,15.312597,AGO|BDI|CAF|COG|RWA|SSD|TZA|UGA|ZMB,fr,Africa,Sub-Saharan Africa
+COG,Republic of the Congo,-4.269441,15.271226,AGO|CMR|CAF|COD|GAB,fr,Africa,Sub-Saharan Africa
+COK,Cook Islands,-21.207474,-159.770814,,en,Oceania,Polynesia
+COL,Colombia,4.59808,-74.076044,BRA|ECU|PAN|PER|VEN,es,Americas,Latin America and the Caribbean
+COM,Comoros,-11.693126,43.254304,,ar,Africa,Sub-Saharan Africa
+CPV,Cape Verde,14.916017,-23.509613,,pt,Africa,Sub-Saharan Africa
+CRI,Costa Rica,9.932543,-84.079578,NIC|PAN,es,Americas,Latin America and the Caribbean
+CUB,Cuba,23.135305,-82.358963,,es,Americas,Latin America and the Caribbean
+CUW,Curaçao,12.116667,-68.933333,,,Americas,Latin America and the Caribbean
+CXR,Christmas Island,-10.426665,105.668672,,en,Oceania,Australia and New Zealand
+CYM,Cayman Islands,19.2953549,-81.3807776,,en,Americas,Latin America and the Caribbean
+CYP,Cyprus,35.17393,33.364726,GBR,el,Asia,Western Asia
+CZE,Czech Republic,50.087465,14.421254,AUT|DEU|POL|SVK,cs,Europe,Eastern Europe
+DEU,Germany,52.517036,13.38886,AUT|BEL|CZE|DNK|FRA|LUX|NLD|POL|CHE,de,Europe,Western Europe
+DJI,Djibouti,11.814597,42.845306,ERI|ETH|SOM,fr,Africa,Sub-Saharan Africa
+DMA,Dominica,15.3,-61.383333,,en,Americas,Latin America and the Caribbean
+DNK,Denmark,55.686724,12.570072,DEU,da,Europe,Northern Europe
+DOM,Dominican Republic,18.480197,-69.942111,HTI,es,Americas,Latin America and the Caribbean
+DZA,Algeria,36.775361,3.060188,TUN|LBY|NER|ESH|MRT|MLI|MAR,ar,Africa,Northern Africa
+ECU,Ecuador,-0.220164,-78.512327,COL|PER,es,Americas,Latin America and the Caribbean
+EGY,Egypt,30.048819,31.243666,ISR|LBY|SDN,ar,Africa,Northern Africa
+ERI,Eritrea,15.338967,38.932676,DJI|ETH|SDN,ti,Africa,Sub-Saharan Africa
+ESH,Western Sahara,27.154512,-13.195392,DZA|MRT|MAR,es,Africa,Northern Africa
+ESP,Spain,40.416705,-3.703582,AND|FRA|GIB|PRT|MAR,es,Europe,Southern Europe
+EST,Estonia,59.437216,24.745369,LVA|RUS,et,Europe,Northern Europe
+ETH,Ethiopia,9.010793,38.761252,DJI|ERI|KEN|SOM|SSD|SDN,am,Africa,Sub-Saharan Africa
+FIN,Finland,60.16741,24.942577,NOR|SWE|RUS,fi,Europe,Northern Europe
+FJI,Fiji,-18.141588,178.442166,,en,Oceania,Melanesia
+FLK,Falkland Islands,-51.695058,-57.849169,,en,Americas,Latin America and the Caribbean
+FRA,France,48.856697,2.351462,AND|BEL|DEU|ITA|LUX|MCO|ESP|CHE,fr,Europe,Western Europe
+FRO,Faroe Islands,62.012,-6.768,,fo,Europe,Northern Europe
+FSM,Federated States of Micronesia,6.920744,158.162714,,en,Oceania,Micronesia
+GAB,Gabon,0.390002,9.454001,CMR|COG|GNQ,fr,Africa,Sub-Saharan Africa
+GBR,United Kingdom,51.507322,-0.127647,IRL,en,Europe,Northern Europe
+GEO,Georgia,41.693459,44.80145,ARM|AZE|RUS|TUR,ka,Asia,Western Asia
+GGY,Guernsey,49.456814,-2.538998,,en,Europe,Northern Europe
+GHA,Ghana,5.560014,-0.205744,BFA|CIV|TGO,en,Africa,Sub-Saharan Africa
+GIB,Gibraltar,36.140807,-5.35413,ESP,en,Europe,Southern Europe
+GIN,Guinea,9.51706,-13.699843,CIV|GNB|LBR|MLI|SEN|SLE,fr,Africa,Sub-Saharan Africa
+GLP,Guadeloupe,16.000078,-61.733337,,fr,Americas,Latin America and the Caribbean
+GMB,The Gambia,13.441346,-16.562471,SEN,en,Africa,Sub-Saharan Africa
+GNB,Guinea-Bissau,11.861324,-15.583055,GIN|SEN,pt,Africa,Sub-Saharan Africa
+GNQ,Equatorial Guinea,3.752828,8.780061,CMR|GAB,es,Africa,Sub-Saharan Africa
+GRC,Greece,37.983941,23.728305,ALB|BGR|TUR|MKD,el,Europe,Southern Europe
+GRD,Grenada,48.658138,6.928099,,en,Americas,Latin America and the Caribbean
+GRL,Greenland,64.175029,-51.735539,,kl,Americas,Northern America
+GTM,Guatemala,14.622233,-90.518519,BLZ|SLV|HND|MEX,es,Americas,Latin America and the Caribbean
+GUF,French Guiana,4.937114,-52.325831,BRA|SUR,fr,Americas,Latin America and the Caribbean
+GUM,Guam,13.472745,144.752018,,en,Oceania,Micronesia
+GUY,Guyana,6.802577,-58.162861,BRA|SUR|VEN,en,Americas,Latin America and the Caribbean
+HKG,Hong Kong,22.278333,114.174444,CHN,en,Asia,Eastern Asia
+HMD,Heard Island and McDonald Islands,-53.1,72.51666666,,en,,
+HND,Honduras,14.105686,-87.204676,GTM|SLV|NIC,es,Americas,Latin America and the Caribbean
+HRV,Croatia,45.813177,15.977048,BIH|HUN|MNE|SRB|SVN,hr,Europe,Southern Europe
+HTI,Haiti,18.547327,-72.339593,DOM,fr,Americas,Latin America and the Caribbean
+HUN,Hungary,47.5,19.083333,AUT|HRV|ROU|SRB|SVK|SVN|UKR,hu,Europe,Eastern Europe
+IDN,Indonesia,-6.2,106.816667,TLS|MYS|PNG,id,Asia,South-eastern Asia
+IMN,Isle of Man,39.762842,-88.217052,,en,Europe,Northern Europe
+IND,India,28.614179,77.202266,AFG|BGD|BTN|MMR|CHN|NPL|PAK|LKA,hi,Asia,Southern Asia
+IOT,British Indian Ocean Territory,-7.338358,72.471815,,en,Africa,Sub-Saharan Africa
+IRL,Ireland,53.349764,-6.260273,GBR,ga,Europe,Northern Europe
+IRN,Iran,35.700618,51.401378,AFG|ARM|AZE|IRQ|PAK|TUR|TKM,fa,Asia,Southern Asia
+IRQ,Iraq,33.302431,44.378799,IRN|JOR|KWT|SAU|SYR|TUR,ar,Asia,Western Asia
+ISL,Iceland,64.145981,-21.942237,,is,Europe,Northern Europe
+ISR,Israel,31.778345,35.225079,EGY|JOR|LBN|SYR,he,Asia,Western Asia
+ITA,Italy,41.89332,12.482932,AUT|FRA|SMR|SVN|CHE|VAT,it,Europe,Southern Europe
+JAM,Jamaica,17.971389,-76.793056,,en,Americas,Latin America and the Caribbean
+JEY,Jersey,49.1856637,-2.1102277,,en,Europe,Northern Europe
+JOR,Jordan,31.951569,35.923962,IRQ|ISR|SAU|SYR,ar,Asia,Western Asia
+JPN,Japan,35.682839,139.759455,,ja,Asia,Eastern Asia
+KAZ,Kazakhstan,51.12822,71.430668,CHN|KGZ|RUS|TKM|UZB,kk,Asia,Central Asia
+KEN,Kenya,-1.283253,36.817245,ETH|SOM|SSD|TZA|UGA,en,Africa,Sub-Saharan Africa
+KGZ,Kyrgyzstan,42.876562,74.607008,CHN|KAZ|TJK|UZB,ky,Asia,Central Asia
+KHM,Cambodia,11.568271,104.922443,LAO|THA|VNM,km,Asia,South-eastern Asia
+KIR,Kiribati,1.349078,173.038651,,en,Oceania,Micronesia
+KNA,Saint Kitts and Nevis,17.296092,-62.722301,,en,Americas,Latin America and the Caribbean
+KOR,South Korea,37.566679,126.978291,PRK,ko,Asia,Eastern Asia
+KWT,Kuwait,29.379709,47.973563,IRN|SAU,ar,Asia,Western Asia
+LAO,Laos,17.964099,102.613371,MMR|KHM|CHN|THA|VNM,lo,Asia,South-eastern Asia
+LBN,Lebanon,33.89592,35.47843,ISR|SYR,ar,Asia,Western Asia
+LBR,Liberia,6.328034,-10.797788,GIN|CIV|SLE,en,Africa,Sub-Saharan Africa
+LBY,Libya,32.896672,13.177792,DZA|TCD|EGY|NER|SDN|TUN,ar,Africa,Northern Africa
+LCA,Saint Lucia,13.952589,-60.987824,,en,Americas,Latin America and the Caribbean
+LIE,Liechtenstein,47.139286,9.522796,AUT|CHE,de,Europe,Western Europe
+LKA,Sri Lanka,6.934997,79.853846,IND,si,Asia,Southern Asia
+LSO,Lesotho,-29.310054,27.478222,ZAF,en,Africa,Sub-Saharan Africa
+LTU,Lithuania,54.687046,25.282911,BLR|LVA|POL|RUS,lt,Europe,Northern Europe
+LUX,Luxembourg,49.815868,6.129675,BEL|FRA|DEU,fr,Europe,Western Europe
+LVA,Latvia,56.949398,24.105185,BLR|EST|LTU|RUS,lv,Europe,Northern Europe
+MAC,Macau,22.16666666,113.55,CHN,zh,Asia,Eastern Asia
+MAF,Saint Martin (French part),18.0731,-63.0822,,,Americas,Latin America and the Caribbean
+MAR,Morocco,34.022405,-6.834543,DZA|ESH|ESP,ar,Africa,Northern Africa
+MCO,Monaco,43.732349,7.427683,FRA,fr,Europe,Western Europe
+MDA,Moldova,47.024471,28.832253,ROU|UKR,ro,Europe,Eastern Europe
+MDG,Madagascar,-18.910012,47.525581,,fr,Africa,Sub-Saharan Africa
+MDV,Maldives,4.1779879,73.5107387,,dv,Asia,Southern Asia
+MEX,Mexico,19.43263,-99.133178,BLZ|GTM|USA,es,Americas,Latin America and the Caribbean
+MHL,Marshall Islands,7.090992,171.381635,,en,Oceania,Micronesia
+MKD,Republic of Macedonia,41.996092,21.43165,ALB|BGR|GRC|SRB|XKX,mk,Europe,Southern Europe
+MLI,Mali,12.605033,-7.986514,DZA|BFA|GIN|CIV|MRT|NER|SEN,fr,Africa,Sub-Saharan Africa
+MLT,Malta,35.898982,14.513676,,mt,Europe,Southern Europe
+MMR,Myanmar,19.75,96.1,BGD|BTN|CHN|THA|LAO,my,Asia,South-eastern Asia
+MNE,Montenegro,42.783333,19.466667,SRB|ALB|XKX|BIH|HRV,cnr,Europe,Eastern Europe
+MNG,Mongolia,47.918468,106.917702,CHN|RUS,mn,Asia,Eastern Asia
+MNP,Northern Mariana Islands,15.190983,145.746853,,en,Oceania,Micronesia
+MOZ,Mozambique,-25.966213,32.56745,MWI|ZAF|SWZ|TZA|ZMB|ZWE,pt,Africa,Sub-Saharan Africa
+MRT,Mauritania,18.079238,-15.978007,DZA|MLI|SEN|ESH,ar,Africa,Sub-Saharan Africa
+MSR,Montserrat,50.371266,-4.142566,,en,Americas,Latin America and the Caribbean
+MTQ,Martinique,14.602796,-61.067672,,fr,Americas,Latin America and the Caribbean
+MUS,Mauritius,-20.163728,57.504533,,en,Africa,Sub-Saharan Africa
+MWI,Malawi,-13.987511,33.768144,MOZ|TZA|ZMB,en,Africa,Sub-Saharan Africa
+MYS,Malaysia,3.151696,101.694237,BRN|IDN|THA,ms,Asia,South-eastern Asia
+MYT,Mayotte,-12.780586,45.227991,,fr,Africa,Sub-Saharan Africa
+NAM,Namibia,-22.574392,17.079069,AGO|BWA|ZAF|ZMB,en,Africa,Sub-Saharan Africa
+NCL,New Caledonia,-22.274526,166.442419,,fr,Oceania,Melanesia
+NER,Niger,13.524834,2.109823,DZA|BEN|BFA|TCD|LBY|MLI|NGA,fr,Africa,Sub-Saharan Africa
+NFK,Norfolk Island,17.971215,-76.792813,,en,Oceania,Australia and New Zealand
+NGA,Nigeria,9.06433,7.489297,BEN|CMR|TCD|NER,en,Africa,Sub-Saharan Africa
+NIC,Nicaragua,12.145991,-86.274666,CRI|HND,es,Americas,Latin America and the Caribbean
+NIU,Niue,-19.053416,-169.919199,,en,Oceania,Polynesia
+NLD,Netherlands,52.37276,4.893604,BEL|DEU,nl,Europe,Western Europe
+NOR,Norway,59.91333,10.73897,FIN|SWE|RUS,no,Europe,Northern Europe
+NPL,Nepal,27.708317,85.320582,CHN|IND,ne,Asia,Southern Asia
+NRU,Nauru,-0.547101,166.9164,,en,Oceania,Micronesia
+NZL,New Zealand,-41.288795,174.777211,,en,Oceania,Australia and New Zealand
+OMN,Oman,23.599786,58.54513,SAU|ARE|YEM,ar,Asia,Western Asia
+PAK,Pakistan,33.693812,73.065151,AFG|CHN|IND|IRN,en,Asia,Southern Asia
+PAN,Panama,8.971449,-79.53418,COL|CRI,es,Americas,Latin America and the Caribbean
+PCN,Pitcairn Islands,-25.066667,-130.100205,,en,Oceania,Polynesia
+PER,Peru,-12.062106,-77.036526,BOL|BRA|CHL|COL|ECU,es,Americas,Latin America and the Caribbean
+PHL,Philippines,14.590622,120.97997,,en,Asia,South-eastern Asia
+PLW,Palau,7.500619,134.624301,,en,Oceania,Micronesia
+PNG,Papua New Guinea,-9.47433,147.15995,IDN,en,Oceania,Melanesia
+POL,Poland,52.233717,21.071411,BLR|CZE|DEU|LTU|RUS|SVK|UKR,pl,Europe,Eastern Europe
+PRI,Puerto Rico,18.465299,-66.116666,,es,Americas,Latin America and the Caribbean
+PRK,North Korea,39.019474,125.753388,CHN|KOR|RUS,ko,Asia,Eastern Asia
+PRT,Portugal,38.707751,-9.136592,ESP,pt,Europe,Southern Europe
+PRY,Paraguay,-25.280046,-57.634381,ARG|BOL|BRA,es,Americas,Latin America and the Caribbean
+PSE,"Palestine, State of",31.783333,35.216667,,,Asia,Western Asia
+PYF,French Polynesia,-17.537384,-149.565996,,fr,Oceania,Polynesia
+QAT,Qatar,25.285633,51.526416,SAU,ar,Asia,Western Asia
+REU,Réunion,48.935773,2.358023,,fr,Africa,Sub-Saharan Africa
+ROU,Romania,44.436141,26.10272,BGR|HUN|MDA|SRB|UKR,ro,Europe,Eastern Europe
+RUS,Russia,55.750446,37.617494,AZE|BLR|CHN|EST|FIN|GEO|KAZ|PRK|LVA|LTU|MNG|NOR|POL|UKR,ru,Europe,Eastern Europe
+RWA,Rwanda,-1.88596,30.129675,BDI|COD|TZA|UGA,rw,Africa,Sub-Saharan Africa
+SAU,Saudi Arabia,24.631969,46.715065,IRQ|JOR|KWT|OMN|QAT|ARE|YEM,ar,Asia,Western Asia
+SCG,Serbia and Montenegro,44.8125,20.4612,ALB|BIH|HRV|HUN|MKD|ROU,sr,Europe,Southern Europe
+SDN,Sudan,15.593325,32.53565,CAF|TCD|EGY|ERI|ETH|LBY|SSD,ar,Africa,Northern Africa
+SEN,Senegal,14.693425,-17.447938,GMB|GIN|GNB|MLI|MRT,fr,Africa,Sub-Saharan Africa
+SGP,Singapore,1.357107,103.819499,,en,Asia,South-eastern Asia
+SGS,South Georgia,-54.283545,-36.494636,,en,Americas,Latin America and the Caribbean
+SHN,Saint Helena,37.210443,-76.773893,,en,Africa,Sub-Saharan Africa
+SJM,Svalbard and Jan Mayen,78.223156,15.646366,,no,Europe,Northern Europe
+SLB,Solomon Islands,-9.431077,159.955255,,en,Oceania,Melanesia
+SLE,Sierra Leone,8.479004,-13.26795,GIN|LBR,en,Africa,Sub-Saharan Africa
+SLV,El Salvador,13.698994,-89.191425,GTM|HND,es,Americas,Latin America and the Caribbean
+SMR,San Marino,43.9364,12.446699,ITA,it,Europe,Southern Europe
+SOM,Somalia,2.042778,45.338564,DJI|ETH|KEN,so,Africa,Sub-Saharan Africa
+SPM,Saint Pierre and Miquelon,48.383272,7.471873,,fr,Americas,Northern America
+SRB,Serbia,44.817813,20.456897,HUN|ROU|BGR|MKD|HRV|BIH|MNE|ALB|XKX,sr,Europe,Eastern Europe
+SSD,South Sudan,4.847202,31.595166,CAF|COD|ETH|KEN|SDN|UGA,en,Africa,Sub-Saharan Africa
+STP,São Tomé and Príncipe,0.338924,6.731303,,pt,Africa,Sub-Saharan Africa
+SUR,Suriname,5.821609,-55.177043,BRA|GUF|FRA|GUY,nl,Americas,Latin America and the Caribbean
+SVK,Slovakia,48.151699,17.109306,AUT|CZE|HUN|POL|UKR,sk,Europe,Eastern Europe
+SVN,Slovenia,46.04998,14.50686,AUT|HRV|ITA|HUN,sl,Europe,Southern Europe
+SWE,Sweden,59.325117,18.071094,FIN|NOR,sv,Europe,Northern Europe
+SWZ,Swaziland,-26.446285,31.208378,MOZ|ZAF,en,Africa,Sub-Saharan Africa
+SXM,Sint Maarten (Dutch part),18.033333,-63.05,,,Americas,Latin America and the Caribbean
+SYC,Seychelles,-4.6232085,55.452359,,fr,Africa,Sub-Saharan Africa
+SYR,Syria,33.51307,36.309581,IRQ|ISR|JOR|LBN|TUR,ar,Asia,Western Asia
+TCA,Turks and Caicos Islands,21.459,-71.139,,,Americas,Latin America and the Caribbean
+TCD,Chad,12.119154,15.050276,CMR|CAF|LBY|NER|NGA|SSD,fr,Africa,Sub-Saharan Africa
+TGO,Togo,6.130419,1.215829,BEN|BFA|GHA,fr,Africa,Sub-Saharan Africa
+THA,Thailand,13.754253,100.493087,MMR|KHM|LAO|MYS,th,Asia,South-eastern Asia
+TJK,Tajikistan,38.542584,68.815214,AFG|CHN|KGZ|UZB,tg,Asia,Central Asia
+TKL,Tokelau,-9.374305,-171.264536,,en,Oceania,Polynesia
+TKM,Turkmenistan,37.939668,58.387426,AFG|IRN|KAZ|UZB,tk,Asia,Central Asia
+TLS,East Timor,28.651718,77.221939,IDN,pt,Asia,South-eastern Asia
+TON,Tonga,-21.13434,-175.201808,,en,Oceania,Polynesia
+TTO,Trinidad and Tobago,10.657268,-61.518017,,en,Americas,Latin America and the Caribbean
+TUN,Tunisia,33.843941,9.400138,DZA|LBY,ar,Africa,Northern Africa
+TUR,Turkey,39.920777,32.854067,ARM|AZE|BGR|GEO|GRC|IRN|IRQ|SYR,tr,Asia,Western Asia
+TUV,Tuvalu,-8.534995,179.11865,,en,Oceania,Polynesia
+TWN,Taiwan,25.03752,121.56368,,zh,Asia,Eastern Asia
+TZA,Tanzania,-6.337282,35.737177,BDI|COD|KEN|MWI|MOZ|RWA|UGA|ZMB,sw,Africa,Sub-Saharan Africa
+UGA,Uganda,0.317714,32.581354,COD|KEN|RWA|SSD|TZA,en,Africa,Sub-Saharan Africa
+UKR,Ukraine,50.450034,30.524136,BLR|HUN|MDA|POL|ROU|RUS|SVK,uk,Europe,Eastern Europe
+URY,Uruguay,-34.905904,-56.191357,ARG|BRA,es,Americas,Latin America and the Caribbean
+USA,United States,38.894986,-77.036571,CAN|MEX,en,Americas,Northern America
+UZB,Uzbekistan,41.312336,69.278708,AFG|KAZ|KGZ|TJK|TKM,uz,Asia,Central Asia
+VAT,Vatican City State,41.904755,12.454628,IT,la,Europe,Southern Europe
+VCT,Saint Vincent and the Grenadines,13.156186,-61.227962,,en,Americas,Latin America and the Caribbean
+VEN,Venezuela,10.506098,-66.914602,BRA|COL|GUY,es,Americas,Latin America and the Caribbean
+VGB,"Virgin Islands, British",18.431389,-64.623056,,,Americas,Latin America and the Caribbean
+VIR,"Virgin Islands, U.S.",18.35,-64.933333,,,Americas,Latin America and the Caribbean
+VNM,Vietnam,21.02945,105.854444,KHM|CHN|LAO,vi,Asia,South-eastern Asia
+VUT,Vanuatu,-17.741497,168.315016,,bi,Oceania,Melanesia
+WLF,Wallis and Futuna,-13.282042,-176.174022,,fr,Oceania,Polynesia
+WSM,Samoa,-13.834369,-171.769279,,sm,Oceania,Polynesia
+YEM,Yemen,15.353857,44.205884,OMN|SAU,ar,Asia,Western Asia
+ZAF,South Africa,-25.745937,28.187944,BWA|LSO|MOZ|NAM|SWZ|ZWE,af,Africa,Sub-Saharan Africa
+ZMB,Zambia,-15.416449,28.282154,AGO|BWA|COD|MWI|MOZ|NAM|TZA|ZWE,en,Africa,Sub-Saharan Africa
+ZWE,Zimbabwe,-17.831773,31.045686,BWA|MOZ|ZAF|ZMB,en,Africa,Sub-Saharan Africa

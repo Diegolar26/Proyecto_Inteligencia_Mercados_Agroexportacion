@@ -5,3 +5,6 @@ matplotlib>=3.7.0
 seaborn>=0.12.0
 jupyter>=1.0.0
 requests>=2.31.0
+pyfixest>=0.30.0
+# Solo para regenerar data/templates/country_geo.csv (python -m src.gravity_covariates)
+countryinfo>=1.0.0
