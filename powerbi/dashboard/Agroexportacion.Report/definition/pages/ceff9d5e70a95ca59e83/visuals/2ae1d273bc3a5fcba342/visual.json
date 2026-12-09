@@ -1,0 +1,155 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "2ae1d273bc3a5fcba342",
+  "position": {
+    "x": 24,
+    "y": 92,
+    "z": 3000,
+    "width": 760,
+    "height": 400,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "scatterChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "FactNichos"
+                    }
+                  },
+                  "Property": "mercado"
+                }
+              },
+              "queryRef": "FactNichos.mercado",
+              "nativeQueryRef": "mercado",
+              "displayName": "Mercado"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DimSegmento"
+                    }
+                  },
+                  "Property": "segmento"
+                }
+              },
+              "queryRef": "DimSegmento.segmento",
+              "nativeQueryRef": "segmento",
+              "displayName": "Segmento"
+            }
+          ]
+        },
+        "X": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Probabilidad de ganar cuota"
+                }
+              },
+              "queryRef": "Medidas.Probabilidad de ganar cuota",
+              "nativeQueryRef": "Probabilidad de ganar cuota"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Realización del potencial"
+                }
+              },
+              "queryRef": "Medidas.Realización del potencial",
+              "nativeQueryRef": "Realización del potencial",
+              "displayName": "% del potencial realizado"
+            }
+          ]
+        },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Medidas"
+                    }
+                  },
+                  "Property": "Tamaño del mercado 2024 (USD)"
+                }
+              },
+              "queryRef": "Medidas.Tamaño del mercado 2024 (USD)",
+              "nativeQueryRef": "Tamaño del mercado 2024 (USD)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Probabilidad de ganar cuota vs % del potencial ya realizado'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Tamaño de la burbuja = importaciones del mercado'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

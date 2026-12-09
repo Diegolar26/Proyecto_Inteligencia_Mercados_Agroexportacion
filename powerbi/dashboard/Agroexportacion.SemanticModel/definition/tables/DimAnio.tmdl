@@ -1,0 +1,22 @@
+/// Años 2017-2025.
+table DimAnio
+	lineageTag: 4e4a117a-1a70-5641-8738-55f34a48adaa
+
+	column anio
+		dataType: int64
+		formatString: 0
+		lineageTag: 77b55d84-8b78-56a5-ba81-b6b184b83079
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = User
+
+	partition DimAnio = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "dim_anio.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"anio", Int64.Type}}, "en-US")
+				in
+				    Tipos

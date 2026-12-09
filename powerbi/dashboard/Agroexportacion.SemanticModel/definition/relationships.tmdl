@@ -1,0 +1,31 @@
+relationship 51cde3d4-6307-5798-a61a-583812a017ec
+	fromColumn: FactComercio.iso3
+	toColumn: DimPais.iso3
+
+relationship 6e73f737-3baa-5ddc-9e65-1a2d7764e036
+	fromColumn: FactComercio.hs6
+	toColumn: DimProducto.hs6
+
+relationship 9fcfaab0-1d7b-5025-85cf-b0fe5a69116d
+	fromColumn: FactComercio.anio
+	toColumn: DimAnio.anio
+
+relationship a171dcd5-0bc2-5fe8-9477-133cd7a4c60f
+	fromColumn: FactNichos.iso3
+	toColumn: DimPais.iso3
+
+relationship a53bde69-40cd-5c9d-9ff6-c927ab106d41
+	fromColumn: FactNichos.hs6
+	toColumn: DimProducto.hs6
+
+relationship cabca4dd-d3fc-5c2c-afbb-b3bf9b0612c6
+	fromColumn: FactNichos.segmento
+	toColumn: DimSegmento.segmento
+
+relationship d550acd2-b1d0-547a-8455-143f73d12af1
+	fromColumn: FactProduccion.hs6
+	toColumn: DimProducto.hs6
+
+relationship cfb2b7f6-bcbd-531b-acc7-597677ed8de8
+	fromColumn: FactProduccion.anio
+	toColumn: DimAnio.anio

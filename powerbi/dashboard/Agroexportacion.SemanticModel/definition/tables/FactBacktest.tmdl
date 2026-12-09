@@ -1,0 +1,65 @@
+/// Backtest 2019-2023 del target 'Ecuador gana cuota en t+1': modelos vs regla ingenua.
+table FactBacktest
+	lineageTag: 9a76395e-eccc-5f36-b64c-bd0ef2918f0c
+
+	column anio_prueba
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c715f61-3448-5899-ba2d-9c26b3c812f6
+		summarizeBy: none
+		sourceColumn: anio_prueba
+
+		annotation SummarizationSetBy = User
+
+	column modelo
+		dataType: string
+		lineageTag: 283a1878-1405-51f7-b01c-c5de60a3858b
+		summarizeBy: none
+		sourceColumn: modelo
+
+		annotation SummarizationSetBy = User
+
+	column auc_roc
+		dataType: double
+		formatString: 0.000
+		lineageTag: 0d42d80f-84b1-5e42-9566-4a97535d4b71
+		summarizeBy: none
+		sourceColumn: auc_roc
+
+		annotation SummarizationSetBy = User
+
+	column precision_promedio
+		dataType: double
+		formatString: 0.000
+		lineageTag: 929a065c-4d26-51b7-b63d-8e111ba939e3
+		summarizeBy: none
+		sourceColumn: precision_promedio
+
+		annotation SummarizationSetBy = User
+
+	column tasa_positivos
+		dataType: double
+		formatString: 0.0%
+		lineageTag: ce97d8de-f6cb-5461-8a4b-367aad6b05a0
+		summarizeBy: none
+		sourceColumn: tasa_positivos
+
+		annotation SummarizationSetBy = User
+
+	column n_mercados
+		dataType: int64
+		lineageTag: 58372ba3-355d-5f97-a2c8-28f8cfdb8517
+		summarizeBy: none
+		sourceColumn: n_mercados
+
+		annotation SummarizationSetBy = User
+
+	partition FactBacktest = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "fact_backtest.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"anio_prueba", Int64.Type}, {"modelo", type text}, {"auc_roc", type number}, {"precision_promedio", type number}, {"tasa_positivos", type number}, {"n_mercados", Int64.Type}}, "en-US")
+				in
+				    Tipos

@@ -1,0 +1,216 @@
+/// Tabla solo para agrupar las medidas DAX del dashboard.
+table Medidas
+	lineageTag: 38068699-b2eb-50fc-86e6-46257361f8c8
+
+	/// Exportaciones de Ecuador según BACI (valor FOB, USD).
+	measure 'Exportaciones Ecuador (USD)' = SUM ( FactComercio[exportaciones_ecuador_usd] )
+		formatString: #,0
+		displayFolder: Comercio
+		lineageTag: d227fa7f-be12-551f-87ad-add60ba09a47
+
+	/// Importaciones totales del mercado desde todo el mundo.
+	measure 'Importaciones del mercado (USD)' = SUM ( FactComercio[importaciones_usd] )
+		formatString: #,0
+		displayFolder: Comercio
+		lineageTag: 967de73e-5269-5410-af1f-386129f16530
+
+	/// Exportaciones de Ecuador / importaciones del mercado.
+	measure 'Cuota de Ecuador' = DIVIDE ( [Exportaciones Ecuador (USD)], [Importaciones del mercado (USD)] )
+		formatString: 0.0%
+		displayFolder: Comercio
+		lineageTag: 44da28fc-eaa4-553c-ac26-7d67cc28af55
+
+	/// Último año de comercio dentro del filtro.
+	measure 'Último año con datos' = MAX ( FactComercio[anio] )
+		formatString: 0
+		displayFolder: Comercio
+		lineageTag: 75be8fc6-1643-5c31-98ee-ffa717bcb62f
+
+	/// Exportaciones de Ecuador en el último año del filtro.
+	measure 'Exportaciones último año (USD)' =
+			VAR UltimoAnio = [Último año con datos]
+			RETURN
+			    CALCULATE ( [Exportaciones Ecuador (USD)], FactComercio[anio] = UltimoAnio, REMOVEFILTERS ( DimAnio ) )
+		formatString: #,0
+		displayFolder: Comercio
+		lineageTag: 9e005f3e-c2da-5bd5-b2f3-fcf7732b2d69
+
+	/// Exportaciones de Ecuador en el año previo al último.
+	measure 'Exportaciones año anterior (USD)' =
+			VAR UltimoAnio = [Último año con datos]
+			RETURN
+			    CALCULATE ( [Exportaciones Ecuador (USD)], FactComercio[anio] = UltimoAnio - 1, REMOVEFILTERS ( DimAnio ) )
+		formatString: #,0
+		displayFolder: Comercio
+		lineageTag: af656be9-69ae-5e19-ae7b-2a519fc8e22b
+
+	/// Crecimiento del último año frente al anterior.
+	measure 'Variación anual exportaciones' = DIVIDE ( [Exportaciones último año (USD)] - [Exportaciones año anterior (USD)], [Exportaciones año anterior (USD)] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Comercio
+		lineageTag: 239e4287-8614-54eb-ae68-202a4926b7c1
+
+	/// Participación de Ecuador en las importaciones mundiales del producto filtrado.
+	measure 'Cuota mundial último año' =
+			VAR UltimoAnio = [Último año con datos]
+			RETURN
+			    CALCULATE ( [Cuota de Ecuador], FactComercio[anio] = UltimoAnio, REMOVEFILTERS ( DimAnio ) )
+		formatString: 0.0%
+		displayFolder: Comercio
+		lineageTag: ddd4d6fa-971f-50f9-b736-3dd96e770b75
+
+	/// Países a los que Ecuador exportó algo en el último año.
+	measure 'Mercados atendidos' =
+			VAR UltimoAnio = [Último año con datos]
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            VALUES ( FactComercio[iso3] ),
+			            CALCULATE ( [Exportaciones Ecuador (USD)], FactComercio[anio] = UltimoAnio, REMOVEFILTERS ( DimAnio ) ) > 0
+			        )
+			    )
+		formatString: 0
+		displayFolder: Comercio
+		lineageTag: 1140e401-8a84-52da-ada8-6be55c34de89
+
+	/// Exportaciones de Ecuador solo para los 10 primeros destinos del filtro.
+	measure 'Exportaciones top 10 destinos' =
+			VAR Valor = [Exportaciones Ecuador (USD)]
+			VAR Puesto =
+			    RANKX ( ALLSELECTED ( DimPais[pais] ), [Exportaciones Ecuador (USD)], , DESC )
+			RETURN
+			    IF ( Valor > 0 && Puesto <= 10, Valor )
+		formatString: #,0
+		displayFolder: Comercio
+		lineageTag: e76e9473-2f18-5563-8239-316fe3bdb8e8
+
+	/// CAGR 2019-2024 solo para los 10 mercados que más crecen (con importaciones >= 1 M USD).
+	measure 'Importaciones top 10 mercados de mayor crecimiento' =
+			VAR Valor = [CAGR importaciones 5 años]
+			VAR Puesto =
+			    RANKX ( ALLSELECTED ( DimPais[pais] ), [CAGR importaciones 5 años], , DESC )
+			RETURN
+			    IF ( NOT ISBLANK ( Valor ) && Puesto <= 10, Valor )
+		formatString: 0.0%
+		displayFolder: Comercio
+		lineageTag: baf14225-8488-5b15-ad45-5a3b1041be48
+
+	/// Pares país-producto donde el modelo espera ganancia de cuota y Ecuador vende < 50 % de su potencial.
+	measure 'Nichos prioritarios' = CALCULATE ( COUNTROWS ( FactNichos ), FactNichos[segmento] = "Nicho prioritario" ) + 0
+		formatString: 0
+		displayFolder: Nichos
+		lineageTag: 0edcb021-c73e-5b42-b3c5-90b06638dd15
+
+	/// Pares país-producto con importaciones >= 1 M USD en 2024.
+	measure 'Mercados evaluados' = COUNTROWS ( FactNichos )
+		formatString: 0
+		displayFolder: Nichos
+		lineageTag: 20ba3381-a1d1-5159-a861-802ed33b9a0f
+
+	/// Probabilidad (Random Forest) de que Ecuador gane > 0,1 pp de cuota en 2025.
+	measure 'Probabilidad de ganar cuota' = AVERAGE ( FactNichos[prob_ganar_cuota] )
+		formatString: 0%
+		displayFolder: Nichos
+		lineageTag: 5993732e-adf6-50d6-a67c-4ab681d0a763
+
+	/// Lo que Ecuador vendería si se comportara como el exportador típico (PPML, 2024).
+	measure 'Potencial gravitacional (USD)' = SUM ( FactNichos[potencial_gravitacional_usd] )
+		formatString: #,0
+		displayFolder: Nichos
+		lineageTag: 29994518-8b27-54de-9707-a23cd3dc5d92
+
+	/// Exportaciones de Ecuador 2024 en los mercados evaluados.
+	measure 'Exportaciones actuales en nichos (USD)' = SUM ( FactNichos[exportaciones_ecuador_usd] )
+		formatString: #,0
+		displayFolder: Nichos
+		lineageTag: de49ffa1-c6a0-57dd-a26a-51fce13a5b42
+
+	/// Potencial gravitacional menos exportaciones actuales (mínimo 0).
+	measure 'Brecha de potencial (USD)' = SUM ( FactNichos[brecha_potencial_usd] )
+		formatString: #,0
+		displayFolder: Nichos
+		lineageTag: 9e38e7d8-819b-52c5-84f4-1e74f7e389d0
+
+	/// Dinero no capturado en los nichos prioritarios.
+	measure 'Brecha en nichos prioritarios (USD)' = CALCULATE ( [Brecha de potencial (USD)], FactNichos[segmento] = "Nicho prioritario" )
+		formatString: #,0
+		displayFolder: Nichos
+		lineageTag: 56c8358a-73c1-5427-a59b-b5c003b1c66d
+
+	/// Exportaciones actuales / potencial gravitacional.
+	measure 'Realización del potencial' = DIVIDE ( [Exportaciones actuales en nichos (USD)], [Potencial gravitacional (USD)] )
+		formatString: 0%
+		displayFolder: Nichos
+		lineageTag: 9be6212b-21a9-5e30-8c98-99e2ed10245e
+
+	/// Importaciones 2024 del mercado.
+	measure 'Tamaño del mercado 2024 (USD)' = SUM ( FactNichos[importaciones_usd] )
+		formatString: #,0
+		displayFolder: Nichos
+		lineageTag: 927d281a-8802-56cd-8c38-42a7ace282bf
+
+	/// Crecimiento anual compuesto 2019-2024 de las importaciones del mercado (base mínima 100 mil USD).
+	measure 'CAGR importaciones 5 años' = AVERAGE ( FactNichos[cagr_importaciones_5a] )
+		formatString: 0.0%
+		displayFolder: Nichos
+		lineageTag: f015746a-0a1d-561e-abbd-8b39501307f4
+
+	/// 100 x probabilidad x (1 - realización). Heurístico para ordenar, no una predicción.
+	measure 'Puntaje de nicho' = MAX ( FactNichos[puntaje_nicho] )
+		formatString: 0.0
+		displayFolder: Nichos
+		lineageTag: e3e1263d-9042-5066-966b-523e2e74d80a
+
+	/// AUC-ROC promedio del backtest 2019-2023.
+	measure 'AUC Random Forest' = CALCULATE ( AVERAGE ( FactBacktest[auc_roc] ), FactBacktest[modelo] = "Random Forest" )
+		formatString: 0.000
+		displayFolder: Modelo
+		lineageTag: 848d54cc-7fcf-5c29-aa8d-dfad0126a56d
+
+	/// AUC-ROC de ordenar por la cuota actual, sin modelo.
+	measure 'AUC regla ingenua' = CALCULATE ( AVERAGE ( FactBacktest[auc_roc] ), FactBacktest[modelo] = "Regla ingenua (cuota actual)" )
+		formatString: 0.000
+		displayFolder: Modelo
+		lineageTag: a9c34119-eef2-53f9-8e8e-b89ca4a6333a
+
+	/// Lo que el modelo aporta sobre la regla ingenua (puntos de AUC).
+	measure 'Mejora del modelo vs regla ingenua' = [AUC Random Forest] - [AUC regla ingenua]
+		formatString: +0.000;-0.000;0.000
+		displayFolder: Modelo
+		lineageTag: e1a8d76f-539e-51c8-834f-708126ed45b9
+
+	/// AUC-ROC del backtest.
+	measure 'AUC-ROC' = AVERAGE ( FactBacktest[auc_roc] )
+		formatString: 0.000
+		displayFolder: Modelo
+		lineageTag: 67661a4a-ef75-5767-b660-48c37145cb4d
+
+	/// Average precision del backtest.
+	measure 'Precisión promedio' = AVERAGE ( FactBacktest[precision_promedio] )
+		formatString: 0.000
+		displayFolder: Modelo
+		lineageTag: 521baec0-55b8-5758-8640-96d1aa114b28
+
+	/// Producción nacional INEC ESPAC.
+	measure 'Producción (t)' = SUM ( FactProduccion[produccion_tm] )
+		formatString: #,0
+		displayFolder: Producción
+		lineageTag: e2a19abe-cd2b-5c5c-8136-3b0637f4d3c7
+
+	column Oculto
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 872c18d3-1a87-5ffe-82e5-1930c1d4b678
+		summarizeBy: none
+		sourceColumn: Oculto
+
+		annotation SummarizationSetBy = User
+
+	partition Medidas = m
+		mode: import
+		source =
+				let
+				    Origen = #table(type table [Oculto = Int64.Type], {})
+				in
+				    Origen

@@ -1,0 +1,56 @@
+/// Los cinco productos HS6 del análisis.
+table DimProducto
+	lineageTag: 04073b4a-87fd-5870-90d3-f8d5e66f34c6
+
+	column hs6
+		dataType: string
+		lineageTag: 004f3bee-52a9-5607-8b48-27ecb89d01a6
+		summarizeBy: none
+		sourceColumn: hs6
+
+		annotation SummarizationSetBy = User
+
+	column producto
+		dataType: string
+		lineageTag: 7a976bf7-e317-5c70-a589-1c75e10a3e58
+		summarizeBy: none
+		sourceColumn: producto
+		sortByColumn: orden_producto
+
+		annotation SummarizationSetBy = User
+
+	column descripcion_hs6
+		dataType: string
+		lineageTag: 9779e82b-acae-56ef-b06b-0e95eb4e897f
+		summarizeBy: none
+		sourceColumn: descripcion_hs6
+
+		annotation SummarizationSetBy = User
+
+	column producto_espac
+		dataType: string
+		isHidden
+		lineageTag: 9815406d-ffdd-5f74-982a-ae49897248a6
+		summarizeBy: none
+		sourceColumn: producto_espac
+
+		annotation SummarizationSetBy = User
+
+	column orden_producto
+		dataType: int64
+		isHidden
+		lineageTag: 2b115a44-7797-5712-a847-2dd6971c5de8
+		summarizeBy: none
+		sourceColumn: orden_producto
+
+		annotation SummarizationSetBy = User
+
+	partition DimProducto = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "dim_producto.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"hs6", type text}, {"producto", type text}, {"descripcion_hs6", type text}, {"producto_espac", type text}, {"orden_producto", Int64.Type}}, "en-US")
+				in
+				    Tipos

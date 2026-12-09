@@ -1,0 +1,39 @@
+/// Segmentos de nicho (probabilidad de ganar cuota x brecha de potencial).
+table DimSegmento
+	lineageTag: e3c4c40b-cabb-5634-8272-58c186338174
+
+	column segmento
+		dataType: string
+		lineageTag: fc1ebd4d-1acb-5c0f-bec4-1635a7ad2b73
+		summarizeBy: none
+		sourceColumn: segmento
+		sortByColumn: orden_segmento
+
+		annotation SummarizationSetBy = User
+
+	column orden_segmento
+		dataType: int64
+		isHidden
+		lineageTag: 90ab65f9-6c9a-56d3-aaed-b7bbcde61403
+		summarizeBy: none
+		sourceColumn: orden_segmento
+
+		annotation SummarizationSetBy = User
+
+	column descripcion_segmento
+		dataType: string
+		lineageTag: a1b357fe-350a-53cd-a3c6-d53032971b92
+		summarizeBy: none
+		sourceColumn: descripcion_segmento
+
+		annotation SummarizationSetBy = User
+
+	partition DimSegmento = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "dim_segmento.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"segmento", type text}, {"orden_segmento", Int64.Type}, {"descripcion_segmento", type text}}, "en-US")
+				in
+				    Tipos

@@ -1,0 +1,21 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-EC
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["CarpetaDatos", "DimPais", "DimProducto", "DimAnio", "DimSegmento", "FactComercio", "FactNichos", "FactBacktest", "FactProduccion", "Medidas"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+ref table DimPais
+ref table DimProducto
+ref table DimAnio
+ref table DimSegmento
+ref table FactComercio
+ref table FactNichos
+ref table FactBacktest
+ref table FactProduccion
+ref table Medidas

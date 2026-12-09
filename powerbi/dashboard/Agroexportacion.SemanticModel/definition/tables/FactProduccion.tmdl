@@ -1,0 +1,48 @@
+/// Producción nacional INEC ESPAC 2021-2025 (toneladas).
+table FactProduccion
+	lineageTag: 0058215d-0503-512e-9c70-d6392668cf13
+
+	column anio
+		dataType: int64
+		isHidden
+		lineageTag: 066d5435-d129-59d6-b8c4-bd6529122dd2
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = User
+
+	column hs6
+		dataType: string
+		isHidden
+		lineageTag: 303fadb7-c5f3-56e2-8c87-1cd0b3a2b160
+		summarizeBy: none
+		sourceColumn: hs6
+
+		annotation SummarizationSetBy = User
+
+	column produccion_tm
+		dataType: double
+		formatString: #,0
+		lineageTag: d6b0225d-3403-5426-943d-98afb220670a
+		summarizeBy: sum
+		sourceColumn: produccion_tm
+
+		annotation SummarizationSetBy = User
+
+	column nota
+		dataType: string
+		lineageTag: 08edc1ec-ef71-5bc1-9de1-b560ef366b6d
+		summarizeBy: none
+		sourceColumn: nota
+
+		annotation SummarizationSetBy = User
+
+	partition FactProduccion = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "fact_produccion.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"anio", Int64.Type}, {"hs6", type text}, {"produccion_tm", type number}, {"nota", type text}}, "en-US")
+				in
+				    Tipos

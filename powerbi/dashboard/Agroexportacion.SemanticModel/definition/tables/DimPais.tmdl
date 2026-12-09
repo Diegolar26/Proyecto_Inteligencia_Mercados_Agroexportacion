@@ -1,0 +1,73 @@
+/// Países importadores (BACI) con nombre en español, región y coordenadas de la capital.
+table DimPais
+	lineageTag: 934d78e3-5330-51ba-81a8-3c7f47c939e6
+
+	column iso3
+		dataType: string
+		lineageTag: c1ea4b2e-fb5a-5057-b98e-34de991bcf29
+		summarizeBy: none
+		sourceColumn: iso3
+
+		annotation SummarizationSetBy = User
+
+	column pais
+		dataType: string
+		lineageTag: 963c825c-c68e-5182-9078-75246ea8467e
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: pais
+
+		annotation SummarizationSetBy = User
+
+	column pais_en
+		dataType: string
+		isHidden
+		lineageTag: 531997d1-53ed-540b-85fa-e1a38360fa62
+		summarizeBy: none
+		sourceColumn: pais_en
+
+		annotation SummarizationSetBy = User
+
+	column region
+		dataType: string
+		lineageTag: 1c1041c4-e6aa-50aa-9b04-c41057a21d44
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = User
+
+	column subregion
+		dataType: string
+		lineageTag: ca533b8d-c16b-51b7-9863-a66f578f4af4
+		summarizeBy: none
+		sourceColumn: subregion
+
+		annotation SummarizationSetBy = User
+
+	column lat
+		dataType: double
+		lineageTag: 3ae4e379-816d-502c-988a-29eb62ad5dde
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: lat
+
+		annotation SummarizationSetBy = User
+
+	column lon
+		dataType: double
+		lineageTag: f2073ee9-c6ac-5c4f-a8af-6f476fb0f3ba
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: lon
+
+		annotation SummarizationSetBy = User
+
+	partition DimPais = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "dim_pais.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"iso3", type text}, {"pais", type text}, {"pais_en", type text}, {"region", type text}, {"subregion", type text}, {"lat", type number}, {"lon", type number}}, "en-US")
+				in
+				    Tipos

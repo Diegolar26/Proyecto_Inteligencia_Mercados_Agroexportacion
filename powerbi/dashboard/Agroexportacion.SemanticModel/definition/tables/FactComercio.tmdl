@@ -1,0 +1,76 @@
+/// BACI 2017-2024: importaciones de cada mercado y exportaciones de Ecuador por producto.
+table FactComercio
+	lineageTag: 49b4f658-5872-5606-ab86-a0ff05fb99a7
+
+	column anio
+		dataType: int64
+		isHidden
+		lineageTag: cab4ec51-c380-5d33-ace3-8712bb1cfdb6
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = User
+
+	column iso3
+		dataType: string
+		isHidden
+		lineageTag: 93d79823-b2cc-524f-95f4-c989193a02dc
+		summarizeBy: none
+		sourceColumn: iso3
+
+		annotation SummarizationSetBy = User
+
+	column hs6
+		dataType: string
+		isHidden
+		lineageTag: 69bc6b72-dae6-5980-a7ae-fd7ae4275d73
+		summarizeBy: none
+		sourceColumn: hs6
+
+		annotation SummarizationSetBy = User
+
+	column importaciones_usd
+		dataType: double
+		formatString: #,0
+		lineageTag: d88bbce1-941b-57c7-8d42-6710691f499a
+		summarizeBy: sum
+		sourceColumn: importaciones_usd
+
+		annotation SummarizationSetBy = User
+
+	column exportaciones_ecuador_usd
+		dataType: double
+		formatString: #,0
+		lineageTag: 7a045ae1-2435-5faa-8b64-30edc9ebe40e
+		summarizeBy: sum
+		sourceColumn: exportaciones_ecuador_usd
+
+		annotation SummarizationSetBy = User
+
+	column cuota_ecuador
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 8aff70b4-798b-5093-b4e4-e2d4478d2abf
+		summarizeBy: none
+		sourceColumn: cuota_ecuador
+
+		annotation SummarizationSetBy = User
+
+	column hhi_importadores
+		dataType: double
+		isHidden
+		lineageTag: a7be2099-d847-5acb-9b5f-3d90b306df81
+		summarizeBy: none
+		sourceColumn: hhi_importadores
+
+		annotation SummarizationSetBy = User
+
+	partition FactComercio = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "fact_comercio.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"anio", Int64.Type}, {"iso3", type text}, {"hs6", type text}, {"importaciones_usd", type number}, {"exportaciones_ecuador_usd", type number}, {"cuota_ecuador", type number}, {"hhi_importadores", type number}}, "en-US")
+				in
+				    Tipos
