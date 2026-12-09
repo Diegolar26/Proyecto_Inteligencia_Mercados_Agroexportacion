@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "21beab83c7aa58639cd4",
   "position": {
-    "x": 646,
-    "y": 404,
-    "z": 5000,
-    "width": 610,
-    "height": 300,
-    "tabOrder": 5000
+    "x": 648,
+    "y": 408,
+    "z": 9000,
+    "width": 616,
+    "height": 296,
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -47,7 +47,7 @@
               },
               "queryRef": "Medidas.Importaciones top 10 mercados de mayor crecimiento",
               "nativeQueryRef": "Importaciones top 10 mercados de mayor crecimiento",
-              "displayName": "CAGR importaciones 2019-2024"
+              "displayName": "CAGR 2019-2024"
             }
           ]
         }
@@ -85,7 +85,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Top 10 mercados con mayor crecimiento de importaciones (2019-2024)'"
+                  "Value": "'Mercados que más crecen'"
                 }
               }
             }
@@ -105,7 +105,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Mercados ≥ 1 M USD en 2024'"
+                  "Value": "'Crecimiento anual de importaciones 2019-2024 · mercados ≥ 1 M USD'"
                 }
               }
             }
@@ -113,6 +113,76 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "dataPoint": [
+        {
+          "properties": {
+            "fill": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#1E9E4A'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "gridlineShow": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "labels": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#6B746E'"
+                    }
+                  }
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
   }
 }

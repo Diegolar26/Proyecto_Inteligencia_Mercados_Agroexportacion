@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "076f4fc4426455069bc1",
   "position": {
-    "x": 24,
-    "y": 560,
-    "z": 6000,
-    "width": 1232,
-    "height": 144,
-    "tabOrder": 6000
+    "x": 32,
+    "y": 546,
+    "z": 13000,
+    "width": 1216,
+    "height": 150,
+    "tabOrder": 13000
   },
   "visual": {
     "visualType": "textbox",
@@ -22,8 +22,8 @@
                     "value": "Lectura honesta",
                     "textStyle": {
                       "fontWeight": "bold",
-                      "fontSize": "12pt",
-                      "color": "#1F3B2C"
+                      "fontSize": "13pt",
+                      "color": "#191919"
                     }
                   }
                 ]
@@ -33,7 +33,8 @@
                   {
                     "value": "• El modelo mejora a la regla ingenua (ordenar por la cuota actual) en unos 3 puntos de AUC: aporta, pero la mayor parte de la señal es el impulso que Ecuador ya trae en cada mercado.",
                     "textStyle": {
-                      "fontSize": "10pt"
+                      "fontSize": "10pt",
+                      "color": "#191919"
                     }
                   }
                 ]
@@ -43,7 +44,8 @@
                   {
                     "value": "• El puntaje de nicho combina esa probabilidad con la brecha gravitacional. Es un criterio para ordenar y priorizar, no una predicción de ventas. La brecha por sí sola no predice ganancias de cuota a un año.",
                     "textStyle": {
-                      "fontSize": "10pt"
+                      "fontSize": "10pt",
+                      "color": "#191919"
                     }
                   }
                 ]
@@ -53,12 +55,41 @@
                   {
                     "value": "• Alcance: 5 productos tradicionales. Productos no tradicionales (pitahaya, maracuyá, brócoli, etc.) requieren extraer sus HS6 de BACI y volver a correr el pipeline.",
                     "textStyle": {
-                      "fontSize": "10pt"
+                      "fontSize": "10pt",
+                      "color": "#191919"
                     }
                   }
                 ]
               }
             ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
           }
         }
       ]

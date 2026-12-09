@@ -1,0 +1,80 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "c62b23e0f6095eb6b171",
+  "position": {
+    "x": 16,
+    "y": 8,
+    "z": 1000,
+    "width": 330,
+    "height": 38,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "◼ ",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#146C34"
+                    }
+                  },
+                  {
+                    "value": "Agro Ecuador",
+                    "textStyle": {
+                      "fontWeight": "bold",
+                      "fontSize": "13pt",
+                      "color": "#191919"
+                    }
+                  },
+                  {
+                    "value": "  ·  Inteligencia de mercados",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#6B746E"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
