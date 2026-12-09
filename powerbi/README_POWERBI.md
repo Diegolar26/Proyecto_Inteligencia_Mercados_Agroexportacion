@@ -1,4 +1,14 @@
-﻿# Dashboard Power BI - Inteligencia de Mercados Agroexportacion
+# Power BI
+
+**Dashboard actual:** `powerbi/dashboard/Agroexportacion.pbip`. Instrucciones en
+[`GUIA_DASHBOARD.md`](GUIA_DASHBOARD.md). Los datos están en `powerbi/datos/`.
+
+Los archivos de abajo son el kit original (antes de corregir el modelo). Se dejan como referencia:
+usan `opportunity_score` y aranceles que hoy se sabe que no aportan (ver `docs/PREDICTIVE_APPROACH.md`).
+
+---
+
+# Dashboard Power BI - Inteligencia de Mercados Agroexportacion
 
 Este paquete deja listo el diseno de un dashboard gerencial para identificar oportunidades de exportacion por mercado y producto HS6.
 

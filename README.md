@@ -1,4 +1,4 @@
-﻿# Sistema de Inteligencia de Mercados para Agroexportacion en Ecuador
+# Sistema de Inteligencia de Mercados para Agroexportacion en Ecuador
 
 Repositorio tecnico del proyecto CAPSTONE / MBD:
 
@@ -339,24 +339,17 @@ py -3 -m src.create_pca_kmeans_capstone
 
 ## 12. Dashboard Power BI
 
-La carpeta `powerbi/` incluye:
+El dashboard está en `powerbi/dashboard/Agroexportacion.pbip` (proyecto de Power BI Desktop en texto:
+modelo TMDL + informe PBIR). Tiene 5 páginas: resumen ejecutivo, matriz de nichos, mapa de destinos,
+tendencias y confiabilidad del modelo.
 
-- modelo estrella
-- medidas DAX
-- layout de paginas
-- consultas Power Query
-- checklist de implementacion
-- tema visual del dashboard
+```bash
+python -m src.export_powerbi_dashboard   # tablas del modelo -> powerbi/datos/*.csv
+python -m src.build_powerbi_project      # proyecto .pbip apuntando a tu carpeta local
+```
 
-Archivos clave:
-
-- `powerbi/README_POWERBI.md`
-- `powerbi/modelo_estrella.md`
-- `powerbi/dax_measures.md`
-- `powerbi/power_query_m.md`
-- `powerbi/layout_paginas.md`
-- `powerbi/checklist_implementacion.md`
-- `powerbi/theme_agroexportacion.json`
+Guía paso a paso y definición de nichos: [`powerbi/GUIA_DASHBOARD.md`](powerbi/GUIA_DASHBOARD.md).
+El kit original (`modelo_estrella.md`, `dax_measures.md`, etc.) queda como referencia histórica.
 
 ## 12b. Mapa de producción y exportación
 

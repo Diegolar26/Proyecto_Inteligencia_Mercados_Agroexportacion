@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Agroexportacion"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "90230252-b3b5-59bd-8c3d-b546ea68a3d8"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Agroexportacion"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "edf62ba9-b6aa-57ca-82c5-750d080e67f6"
+  }
+}

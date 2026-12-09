@@ -1,0 +1,182 @@
+/// Mercados >= 1 M USD en 2024 con probabilidad de ganar cuota (modelo), potencial gravitacional y segmento.
+table FactNichos
+	lineageTag: a9be4882-9819-5eb5-a254-7c2c1dae1309
+
+	column rank_nicho
+		dataType: int64
+		lineageTag: 8a2453fc-ca1a-5360-a6a8-f5d4c0cd48e6
+		summarizeBy: none
+		sourceColumn: rank_nicho
+
+		annotation SummarizationSetBy = User
+
+	column anio
+		dataType: int64
+		isHidden
+		lineageTag: 884ba51a-1161-5804-bebd-42ddeded9141
+		summarizeBy: none
+		sourceColumn: anio
+
+		annotation SummarizationSetBy = User
+
+	column iso3
+		dataType: string
+		isHidden
+		lineageTag: 4f786c47-97d9-5b78-a452-068a39df5e13
+		summarizeBy: none
+		sourceColumn: iso3
+
+		annotation SummarizationSetBy = User
+
+	column hs6
+		dataType: string
+		isHidden
+		lineageTag: d38be465-5d34-5ad4-b176-2ad991ffeb0f
+		summarizeBy: none
+		sourceColumn: hs6
+
+		annotation SummarizationSetBy = User
+
+	column mercado
+		dataType: string
+		lineageTag: 3c7fb535-5024-5477-9380-5ac6c1bcc3b0
+		summarizeBy: none
+		sourceColumn: mercado
+
+		annotation SummarizationSetBy = User
+
+	column segmento
+		dataType: string
+		isHidden
+		lineageTag: 2aa45754-a5ce-585c-b2bd-da1b6258c240
+		summarizeBy: none
+		sourceColumn: segmento
+
+		annotation SummarizationSetBy = User
+
+	column puntaje_nicho
+		dataType: double
+		formatString: 0.0
+		lineageTag: adab0810-c364-5fec-939e-57243cb63357
+		summarizeBy: none
+		sourceColumn: puntaje_nicho
+
+		annotation SummarizationSetBy = User
+
+	column prob_ganar_cuota
+		dataType: double
+		formatString: 0%
+		lineageTag: 470803c1-89cf-5a82-9d45-432307853b7f
+		summarizeBy: none
+		sourceColumn: prob_ganar_cuota
+
+		annotation SummarizationSetBy = User
+
+	column importaciones_usd
+		dataType: double
+		formatString: #,0
+		lineageTag: 71471919-3fd7-5312-93c1-27df3715892f
+		summarizeBy: sum
+		sourceColumn: importaciones_usd
+
+		annotation SummarizationSetBy = User
+
+	column crecimiento_importaciones_1a
+		dataType: double
+		formatString: 0.0%
+		lineageTag: ede9fff6-7384-5142-8a7b-235eb117b21a
+		summarizeBy: none
+		sourceColumn: crecimiento_importaciones_1a
+
+		annotation SummarizationSetBy = User
+
+	column cagr_importaciones_5a
+		dataType: double
+		formatString: 0.0%
+		lineageTag: cff14b75-b23b-5951-8208-0cf8c6ef7e5e
+		summarizeBy: none
+		sourceColumn: cagr_importaciones_5a
+
+		annotation SummarizationSetBy = User
+
+	column exportaciones_ecuador_usd
+		dataType: double
+		formatString: #,0
+		lineageTag: 7ed048ea-6a67-50f8-b470-20a2f72741e0
+		summarizeBy: sum
+		sourceColumn: exportaciones_ecuador_usd
+
+		annotation SummarizationSetBy = User
+
+	column cuota_ecuador
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 57e84ea0-bacd-51bf-b5c9-d6d1c81b4bf2
+		summarizeBy: none
+		sourceColumn: cuota_ecuador
+
+		annotation SummarizationSetBy = User
+
+	column cambio_cuota_1a_pp
+		dataType: double
+		formatString: 0.00
+		lineageTag: 0d638e78-5000-53c5-8544-cef355a3b151
+		summarizeBy: none
+		sourceColumn: cambio_cuota_1a_pp
+
+		annotation SummarizationSetBy = User
+
+	column potencial_gravitacional_usd
+		dataType: double
+		formatString: #,0
+		lineageTag: a4159f55-aba2-580e-8d28-d1389705adec
+		summarizeBy: sum
+		sourceColumn: potencial_gravitacional_usd
+
+		annotation SummarizationSetBy = User
+
+	column brecha_potencial_usd
+		dataType: double
+		formatString: #,0
+		lineageTag: a1c6fec3-5df0-58df-831b-de89ce75e3d5
+		summarizeBy: sum
+		sourceColumn: brecha_potencial_usd
+
+		annotation SummarizationSetBy = User
+
+	column ratio_realizacion
+		dataType: double
+		formatString: 0%
+		lineageTag: 0a07bde3-5c5e-5d2f-be88-1409257775b5
+		summarizeBy: none
+		sourceColumn: ratio_realizacion
+
+		annotation SummarizationSetBy = User
+
+	column distancia_km
+		dataType: double
+		formatString: #,0
+		lineageTag: 365315b2-9257-5ea0-b9e3-b6464e2e1214
+		summarizeBy: none
+		sourceColumn: distancia_km
+
+		annotation SummarizationSetBy = User
+
+	column hhi_importadores
+		dataType: double
+		isHidden
+		lineageTag: abbacf5d-c9a6-58c1-8c95-e7d0f2739081
+		summarizeBy: none
+		sourceColumn: hhi_importadores
+
+		annotation SummarizationSetBy = User
+
+	partition FactNichos = m
+		mode: import
+		source =
+				let
+				    Origen = Csv.Document(File.Contents(CarpetaDatos & "fact_nichos_2024.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Encabezados, {{"rank_nicho", Int64.Type}, {"anio", Int64.Type}, {"iso3", type text}, {"hs6", type text}, {"mercado", type text}, {"segmento", type text}, {"puntaje_nicho", type number}, {"prob_ganar_cuota", type number}, {"importaciones_usd", type number}, {"crecimiento_importaciones_1a", type number}, {"cagr_importaciones_5a", type number}, {"exportaciones_ecuador_usd", type number}, {"cuota_ecuador", type number}, {"cambio_cuota_1a_pp", type number}, {"potencial_gravitacional_usd", type number}, {"brecha_potencial_usd", type number}, {"ratio_realizacion", type number}, {"distancia_km", type number}, {"hhi_importadores", type number}}, "en-US")
+				in
+				    Tipos

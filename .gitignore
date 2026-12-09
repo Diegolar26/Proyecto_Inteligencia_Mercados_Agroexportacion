@@ -22,3 +22,7 @@ Thumbs.db
 
 # Datos externos pesados (INEC, BACI) fuera del control de versiones
 data/external/
+
+# Power BI Desktop (proyecto PBIP): caché y configuración local
+powerbi/dashboard/**/.pbi/localSettings.json
+powerbi/dashboard/**/.pbi/cache.abf
