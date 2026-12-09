@@ -190,6 +190,24 @@ MEDIDAS = [
     ("Comercio", "Importaciones top 10 mercados de mayor crecimiento",
      "VAR Valor = [CAGR importaciones 5 años]\nVAR Puesto =\n    RANKX ( ALLSELECTED ( DimPais[pais] ), [CAGR importaciones 5 años], , DESC )\nRETURN\n    IF ( NOT ISBLANK ( Valor ) && Puesto <= 10, Valor )",
      "0.0%", "CAGR 2019-2024 solo para los 10 mercados que más crecen (con importaciones >= 1 M USD)."),
+    ("Comercio", "Cuota año anterior",
+     "VAR UltimoAnio = [Último año con datos]\nRETURN\n    CALCULATE ( [Cuota de Ecuador], FactComercio[anio] = UltimoAnio - 1, REMOVEFILTERS ( DimAnio ) )",
+     "0.0%", "Cuota de Ecuador en el año previo al último."),
+    ("Comercio", "Cambio de cuota (pp)",
+     "( [Cuota mundial último año] - [Cuota año anterior] ) * 100", "+0.00;-0.00;0.00",
+     "Cambio de la cuota de Ecuador en el último año, en puntos porcentuales."),
+    ("Comercio", "Es top 15 destino",
+     "VAR Puesto =\n    RANKX ( ALLSELECTED ( DimPais[pais] ), [Exportaciones último año (USD)], , DESC )\nRETURN\n    [Exportaciones último año (USD)] > 0 && Puesto <= 15",
+     "", "Verdadero para los 15 mayores destinos de Ecuador en el último año."),
+    ("Comercio", "Ganancia de cuota (pp)",
+     "VAR Cambio = [Cambio de cuota (pp)]\nRETURN\n    IF ( [Es top 15 destino] && Cambio > 0, Cambio )",
+     "+0.00;-0.00;0.00", "Cambio de cuota positivo (solo 15 mayores destinos)."),
+    ("Comercio", "Pérdida de cuota (pp)",
+     "VAR Cambio = [Cambio de cuota (pp)]\nRETURN\n    IF ( [Es top 15 destino] && Cambio < 0, Cambio )",
+     "+0.00;-0.00;0.00", "Cambio de cuota negativo (solo 15 mayores destinos)."),
+    ("Comercio", "Participación en exportaciones",
+     "DIVIDE ( [Exportaciones último año (USD)], CALCULATE ( [Exportaciones último año (USD)], ALLSELECTED ( DimProducto ) ) )",
+     "0%", "Peso de cada producto en las exportaciones del último año."),
     ("Nichos", "Nichos prioritarios",
      "CALCULATE ( COUNTROWS ( FactNichos ), FactNichos[segmento] = \"Nicho prioritario\" ) + 0", "0",
      "Pares país-producto donde el modelo espera ganancia de cuota y Ecuador vende < 50 % de su potencial."),
@@ -278,7 +296,8 @@ def tmdl_medidas() -> str:
         else:
             L.append(f"\tmeasure {tmdl_nombre(n)} =")
             L += [f"\t\t\t{x}" for x in lineas]
-        L.append(f"\t\tformatString: {fmt}")
+        if fmt:
+            L.append(f"\t\tformatString: {fmt}")
         L.append(f"\t\tdisplayFolder: {carpeta}")
         L.append(f"\t\tlineageTag: {gid('m', n)}")
         L.append("")
@@ -409,19 +428,101 @@ def M(n, nombre=None):
     return proj(med(n), nombre)
 
 
-def titulo(texto: str, subtitulo: str | None = None) -> dict:
+# ---------------------------------------------------------------- estilo
+# Inspirado en un dashboard limpio: fondo gris verdoso, tarjetas blancas sin borde,
+# títulos en negrita, KPIs con etiqueta pequeña en mayúsculas y mini gráficos.
+TINTA = "#191919"
+GRIS = "#6B746E"
+GRIS_CLARO = "#9AA39D"
+LINEA = "#E8ECE9"
+FONDO = "#EEF1EE"
+BLANCO = "#FFFFFF"
+VERDE = "#1E9E4A"
+VERDE_OSCURO = "#146C34"
+ROJO = "#E03E52"
+AMBAR = "#E8A317"
+
+# Paleta categórica de productos (validada: CVD y visión normal sobre fondo blanco).
+COLOR_PRODUCTO = {
+    "Banano": "#1E9E4A",
+    "Cacao": "#6A4CE2",
+    "Café verde": "#F2A600",
+    "Aguacate": "#257DE0",
+    "Arroz": "#EE7FAC",
+}
+# Segmentos ordinales: rampa de un solo tono (verde oscuro -> claro) + gris para "Monitorear".
+COLOR_SEGMENTO = {
+    "Nicho prioritario": "#146C34",
+    "Consolidar": "#2FA65A",
+    "Potencial latente": "#9BD3A8",
+    "Monitorear": "#D5DBD7",
+}
+
+
+def color(hex_: str) -> dict:
+    return {"solid": {"color": lit(hex_)}}
+
+
+def sel_valor(entidad: str, prop: str, valor: str) -> dict:
+    return {"data": [{"scopeId": {"Comparison": {
+        "ComparisonKind": 0,
+        "Left": col(entidad, prop),
+        "Right": {"Literal": {"Value": "'" + valor.replace("'", "''") + "'"}},
+    }}}]}
+
+
+def sel_medida(nombre: str) -> dict:
+    return {"metadata": f"{ENTIDAD_MEDIDAS}.{nombre}"}
+
+
+def colores_por_valor(entidad: str, prop: str, mapa: dict) -> list:
+    return [{"properties": {"fill": color(c)}, "selector": sel_valor(entidad, prop, v)} for v, c in mapa.items()]
+
+
+def colores_producto() -> list:
+    return colores_por_valor("DimProducto", "producto", COLOR_PRODUCTO)
+
+
+def colores_segmento() -> list:
+    return colores_por_valor("DimSegmento", "segmento", COLOR_SEGMENTO)
+
+
+def titulo(texto: str | None, subtitulo: str | None = None) -> dict:
+    if texto is None:
+        return {"title": [{"properties": {"show": lit(False)}}]}
     o = {"title": [{"properties": {"show": lit(True), "text": lit(texto)}}]}
     if subtitulo:
         o["subTitle"] = [{"properties": {"show": lit(True), "text": lit(subtitulo)}}]
     return o
 
 
+def etiqueta_kpi(texto: str) -> dict:
+    """Título de tarjeta estilo 'FLEET UTILIZATION': pequeño, mayúsculas, gris."""
+    return {"title": [{"properties": {
+        "show": lit(True), "text": lit(texto.upper()), "fontSize": lit(8), "bold": lit(False),
+        "fontColor": color(GRIS), "alignment": lit("left")}}],
+        "padding": [{"properties": {"top": lit(4), "bottom": lit(0), "left": lit(4), "right": lit(4)}}]}
+
+
+def sin_fondo() -> dict:
+    return {"background": [{"properties": {"show": lit(False)}}],
+            "padding": [{"properties": {"top": lit(0), "bottom": lit(0), "left": lit(0), "right": lit(0)}}]}
+
+
+EJES_OCULTOS = {
+    "categoryAxis": [{"properties": {"show": lit(False)}}],
+    "valueAxis": [{"properties": {"show": lit(False), "gridlineShow": lit(False)}}],
+    "legend": [{"properties": {"show": lit(False)}}],
+}
+
+
 class Pagina:
-    def __init__(self, clave: str, nombre: str):
+    def __init__(self, clave: str, nombre: str, descripcion: str):
         self.clave = clave
         self.id = vid("page", clave)
         self.nombre = nombre
         self.visuales: list[dict] = []
+        self._barra_superior(descripcion)
 
     def add(self, clave, x, y, w, h, visual: dict):
         self.visuales.append({
@@ -432,49 +533,105 @@ class Pagina:
             "visual": visual,
         })
 
-    # ---- tipos de visual
-    def texto(self, clave, x, y, w, h, parrafos: list[tuple[str, dict]]):
-        pars = [{"textRuns": [{"value": t, "textStyle": est}]} for t, est in parrafos]
+    # ---- piezas de diseño
+    def panel(self, clave, x, y, w, h):
+        """Tarjeta blanca de fondo (un cuadro de texto vacío con fondo blanco)."""
         self.add(clave, x, y, w, h, {
             "visualType": "textbox",
-            "objects": {"general": [{"properties": {"paragraphs": pars}}]},
+            "objects": {"general": [{"properties": {"paragraphs": [{"textRuns": [{"value": ""}]}]}}]},
+            "visualContainerObjects": {
+                "background": [{"properties": {"show": lit(True), "color": color(BLANCO), "transparency": lit(0)}}],
+                "border": [{"properties": {"show": lit(False)}}],
+                "title": [{"properties": {"show": lit(False)}}],
+            },
             "drillFilterOtherVisuals": True,
         })
 
-    def encabezado(self, titulo_txt: str, bajada: str):
-        self.texto("encabezado", 24, 12, 900, 70, [
-            (titulo_txt, {"fontWeight": "bold", "fontSize": "20pt", "color": "#1F3B2C"}),
-            (bajada, {"fontSize": "10pt", "color": "#5A6B60"}),
-        ])
+    def texto(self, clave, x, y, w, h, parrafos: list, alineacion: str | None = None):
+        pars = []
+        for p in parrafos:
+            runs = p if isinstance(p, list) else [p]
+            par = {"textRuns": [{"value": t, "textStyle": est} for t, est in runs]}
+            if alineacion:
+                par["horizontalTextAlignment"] = alineacion
+            pars.append(par)
+        self.add(clave, x, y, w, h, {
+            "visualType": "textbox",
+            "objects": {"general": [{"properties": {"paragraphs": pars}}]},
+            "visualContainerObjects": {"background": [{"properties": {"show": lit(False)}}],
+                                       "title": [{"properties": {"show": lit(False)}}]},
+            "drillFilterOtherVisuals": True,
+        })
 
+    def seccion(self, clave, x, y, w, texto_):
+        self.texto(clave, x, y, w, 34, [(texto_, {"fontWeight": "bold", "fontSize": "15pt", "color": TINTA})])
+
+    def _barra_superior(self, descripcion: str):
+        self.panel("nav_fondo", 0, 0, 1280, 52)
+        self.texto("marca", 16, 8, 330, 38, [[
+            ("◼ ", {"fontSize": "14pt", "color": VERDE_OSCURO}),
+            ("Agro Ecuador", {"fontWeight": "bold", "fontSize": "13pt", "color": TINTA}),
+            ("  ·  Inteligencia de mercados", {"fontSize": "10pt", "color": GRIS}),
+        ]])
+        self.add("nav", 360, 8, 640, 38, {
+            "visualType": "pageNavigator",
+            "visualContainerObjects": {"title": [{"properties": {"show": lit(False)}}],
+                                       "background": [{"properties": {"show": lit(False)}}]},
+            "drillFilterOtherVisuals": True,
+        })
+        self.texto("fuente", 1010, 14, 254, 30,
+                   [("BACI 2017-2024 · INEC ESPAC", {"fontSize": "9pt", "color": GRIS})], alineacion="right")
+        self.texto("subtitulo", 16, 54, 1080, 26, [(descripcion, {"fontSize": "9pt", "color": GRIS})])
+
+    # ---- visuales con datos
     def segmentador(self, clave, x, y, w, h, entidad, prop, nombre, grupo=None):
         v = {
             "visualType": "slicer",
             "query": {"queryState": {"Values": {"projections": [C(entidad, prop)]}}},
-            "objects": {"data": [{"properties": {"mode": lit("Dropdown")}}]},
-            "visualContainerObjects": titulo(nombre),
+            "objects": {
+                "data": [{"properties": {"mode": lit("Dropdown")}}],
+                "header": [{"properties": {"show": lit(True), "text": lit(nombre), "fontColor": color(GRIS),
+                                           "textSize": lit(8), "bold": lit(False)}}],
+            },
+            "visualContainerObjects": {**titulo(None), **sin_fondo()},
             "drillFilterOtherVisuals": True,
         }
         if grupo:
             v["syncGroup"] = {"groupName": grupo, "fieldChanges": True, "filterChanges": True}
         self.add(clave, x, y, w, h, v)
 
-    def tarjeta(self, clave, x, y, w, h, medida, nombre):
+    def tarjeta(self, clave, x, y, w, h, medida, etiqueta, tamano=20):
         self.add(clave, x, y, w, h, {
             "visualType": "card",
             "query": {"queryState": {"Values": {"projections": [M(medida)]}}},
-            "objects": {"labels": [{"properties": {"fontSize": lit(24)}}],
+            "objects": {"labels": [{"properties": {"fontSize": lit(tamano), "color": color(TINTA)}}],
                         "categoryLabels": [{"properties": {"show": lit(False)}}]},
-            "visualContainerObjects": titulo(nombre),
+            "visualContainerObjects": {**etiqueta_kpi(etiqueta),
+                                       "background": [{"properties": {"show": lit(False)}}]},
             "drillFilterOtherVisuals": True,
         })
 
-    def grafico(self, clave, x, y, w, h, tipo, roles: dict, nombre, subtitulo=None, orden=None, objetos=None):
+    def mini(self, clave, x, y, w, h, tipo, medida, color_=VERDE):
+        """Mini gráfico sin ejes (estilo sparkline) por año."""
+        objetos = {**EJES_OCULTOS, "dataPoint": [{"properties": {"fill": color(color_)}}]}
+        if tipo == "areaChart":
+            objetos["lineStyles"] = [{"properties": {"strokeWidth": lit(2)}}]
+        self.add(clave, x, y, w, h, {
+            "visualType": tipo,
+            "query": {"queryState": {"Category": {"projections": [C("DimAnio", "anio", "Año")]},
+                                     "Y": {"projections": [M(medida)]}}},
+            "objects": objetos,
+            "visualContainerObjects": {**titulo(None), **sin_fondo()},
+            "drillFilterOtherVisuals": True,
+        })
+
+    def grafico(self, clave, x, y, w, h, tipo, roles: dict, nombre, subtitulo=None, orden=None, objetos=None,
+                contenedor=None):
         q = {"queryState": {r: {"projections": ps} for r, ps in roles.items()}}
         if orden:
             campo, direccion = orden
             q["sortDefinition"] = {"sort": [{"field": campo, "direction": direccion}], "isDefaultSort": True}
-        v = {"visualType": tipo, "query": q, "visualContainerObjects": titulo(nombre, subtitulo),
+        v = {"visualType": tipo, "query": q, "visualContainerObjects": {**titulo(nombre, subtitulo), **(contenedor or {})},
              "drillFilterOtherVisuals": True}
         if objetos:
             v["objects"] = objetos
@@ -485,65 +642,110 @@ class Pagina:
                 "height": 720, "width": 1280}
 
 
+LEYENDA_ARRIBA = [{"properties": {"show": lit(True), "position": lit("TopLeft"), "fontSize": lit(9),
+                                  "labelColor": color(GRIS), "showTitle": lit(False)}}]
+
+
 def construir_paginas() -> list[Pagina]:
     paginas = []
+    nichos_tabla = [
+        C("FactNichos", "rank_nicho", "#"), C("DimPais", "pais", "País"), C("DimProducto", "producto", "Producto"),
+        C("DimSegmento", "segmento", "Segmento"), C("FactNichos", "puntaje_nicho", "Puntaje"),
+        C("FactNichos", "prob_ganar_cuota", "Prob."), C("FactNichos", "brecha_potencial_usd", "Brecha USD"),
+    ]
 
     # ------------------------------------------------------------ 1. Resumen
-    p = Pagina("resumen", "1. Resumen ejecutivo")
-    p.encabezado("¿Dónde puede crecer la agroexportación de Ecuador?",
-                 "Banano, cacao, café verde, aguacate y arroz · comercio BACI 2017-2024 · modelo de ganancia de cuota para 2025")
-    p.segmentador("f_prod", 960, 12, 300, 64, "DimProducto", "producto", "Producto", "producto")
-    for i, (m, n) in enumerate([
-        ("Exportaciones último año (USD)", "Exportaciones 2024 (USD)"),
-        ("Variación anual exportaciones", "Variación vs 2023"),
-        ("Cuota mundial último año", "Cuota de Ecuador en el mundo"),
-        ("Mercados atendidos", "Mercados atendidos"),
-        ("Nichos prioritarios", "Nichos prioritarios"),
+    p = Pagina("resumen", "Resumen",
+               "Banano, cacao, café verde, aguacate y arroz · último año con datos: 2024 · nichos = previsión 2025")
+    # Bloque KPIs de exportación
+    p.panel("pan_exp", 16, 84, 752, 180)
+    p.seccion("t_exp", 32, 94, 400, "Exportaciones de Ecuador")
+    for i, (medida, etiqueta, mini_tipo, mini_medida) in enumerate([
+        ("Exportaciones último año (USD)", "Exportaciones 2024 · USD", "clusteredColumnChart", "Exportaciones Ecuador (USD)"),
+        ("Cuota mundial último año", "Cuota de Ecuador en el mundo", "areaChart", "Cuota de Ecuador"),
+        ("Mercados atendidos", "Mercados atendidos", "areaChart", "Mercados atendidos"),
     ]):
-        p.tarjeta(f"kpi{i}", 24 + i * 248, 92, 236, 100, m, n)
-    p.grafico("linea_exp", 24, 206, 600, 240, "lineChart",
+        x = 32 + i * 244
+        p.tarjeta(f"k_exp{i}", x, 130, 228, 62, medida, etiqueta)
+        p.mini(f"m_exp{i}", x + 4, 196, 220, 58, mini_tipo, mini_medida)
+    # Bloque KPIs de nichos
+    p.panel("pan_nic", 784, 84, 480, 180)
+    p.seccion("t_nic", 800, 94, 290, "Nichos de mercado 2025")
+    p.segmentador("f_prod", 1100, 90, 150, 42, "DimProducto", "producto", "Producto", "producto")
+    for i, (medida, etiqueta) in enumerate([
+        ("Nichos prioritarios", "Nichos prioritarios"),
+        ("Brecha en nichos prioritarios (USD)", "Brecha en nichos · USD"),
+        ("Mercados evaluados", "Mercados evaluados"),
+    ]):
+        p.tarjeta(f"k_nic{i}", 800 + i * 152, 130, 148, 62, medida, etiqueta)
+    p.grafico("seg_barra", 796, 196, 460, 62, "hundredPercentStackedBarChart",
+              {"Y": [M("Mercados evaluados")], "Series": [C("DimSegmento", "segmento", "Segmento")]},
+              None,
+              objetos={**EJES_OCULTOS,
+                       "legend": [{"properties": {"show": lit(True), "position": lit("Bottom"), "fontSize": lit(8),
+                                                  "labelColor": color(GRIS), "showTitle": lit(False)}}],
+                       "dataPoint": colores_segmento()},
+              contenedor=sin_fondo())
+    # Tendencia y ranking
+    p.grafico("linea_exp", 16, 280, 752, 228, "lineChart",
               {"Category": [C("DimAnio", "anio", "Año")], "Y": [M("Exportaciones Ecuador (USD)")],
                "Series": [C("DimProducto", "producto", "Producto")]},
-              "Exportaciones de Ecuador por año (USD)")
-    p.grafico("top_dest", 640, 206, 616, 240, "clusteredBarChart",
-              {"Category": [C("DimPais", "pais", "País")], "Y": [M("Exportaciones top 10 destinos", "Exportaciones (USD)")]},
-              "Top 10 destinos de Ecuador (todo el periodo filtrado)",
-              orden=(med("Exportaciones top 10 destinos"), "Descending"))
-    p.grafico("tabla_nichos", 24, 460, 1232, 244, "tableEx",
-              {"Values": [
-                  C("FactNichos", "rank_nicho", "#"), C("DimPais", "pais", "País"), C("DimProducto", "producto", "Producto"),
-                  C("DimSegmento", "segmento", "Segmento"), C("FactNichos", "puntaje_nicho", "Puntaje"),
-                  C("FactNichos", "prob_ganar_cuota", "Prob. ganar cuota 2025"),
-                  C("FactNichos", "cuota_ecuador", "Cuota actual"),
-                  C("FactNichos", "ratio_realizacion", "% del potencial"),
-                  C("FactNichos", "brecha_potencial_usd", "Brecha (USD)"),
-                  C("FactNichos", "importaciones_usd", "Tamaño mercado (USD)"),
-              ]},
-              "Ranking de nichos país-producto", "Ordenado por puntaje = probabilidad de ganar cuota x espacio sin capturar",
+              "Exportaciones por año y producto", "USD, BACI",
+              objetos={"legend": LEYENDA_ARRIBA, "dataPoint": colores_producto()})
+    p.grafico("tabla_nichos", 784, 280, 480, 424, "tableEx", {"Values": nichos_tabla},
+              "Ranking de nichos país-producto", "Puntaje = probabilidad de ganar cuota × espacio sin capturar",
               orden=(col("FactNichos", "rank_nicho"), "Ascending"))
+    # Abajo: cambio de cuota y mezcla de productos
+    p.grafico("cuota", 16, 524, 368, 180, "columnChart",
+              {"Category": [C("DimPais", "pais", "País")],
+               "Y": [M("Ganancia de cuota (pp)", "Gana cuota"), M("Pérdida de cuota (pp)", "Pierde cuota")]},
+              "Cambio de cuota 2024 · 15 mayores destinos", "Puntos porcentuales frente a 2023",
+              objetos={"legend": [{"properties": {"show": lit(False)}}],
+                       "categoryAxis": [{"properties": {"show": lit(False)}}],
+                       "valueAxis": [{"properties": {"show": lit(True), "gridlineShow": lit(False)}}],
+                       "dataPoint": [
+                           {"properties": {"fill": color(VERDE)}, "selector": sel_medida("Ganancia de cuota (pp)")},
+                           {"properties": {"fill": color(ROJO)}, "selector": sel_medida("Pérdida de cuota (pp)")}]})
+    p.panel("pan_mix", 400, 524, 368, 180)
+    p.texto("t_mix", 412, 530, 344, 28, [("Exportaciones 2024 por producto", {"fontWeight": "bold", "fontSize": "11pt", "color": TINTA})])
+    p.grafico("mix_barra", 408, 560, 352, 26, "hundredPercentStackedBarChart",
+              {"Y": [M("Exportaciones último año (USD)")], "Series": [C("DimProducto", "producto", "Producto")]},
+              None, objetos={**EJES_OCULTOS, "dataPoint": colores_producto()}, contenedor=sin_fondo())
+    p.grafico("mix_tabla", 404, 590, 360, 110, "tableEx",
+              {"Values": [C("DimProducto", "producto", "Producto"), M("Exportaciones último año (USD)", "USD"),
+                          M("Participación en exportaciones", "%")]},
+              None, orden=(med("Exportaciones último año (USD)"), "Descending"), contenedor=sin_fondo())
     paginas.append(p)
 
     # ------------------------------------------------------------ 2. Matriz de nichos
-    p = Pagina("matriz", "2. Matriz de nichos")
-    p.encabezado("Matriz de nichos 2024 → 2025",
-                 "Derecha = el modelo espera que Ecuador gane cuota · Abajo = Ecuador vende poco frente a su potencial gravitacional")
-    p.segmentador("f_prod", 820, 12, 210, 64, "DimProducto", "producto", "Producto", "producto")
-    p.segmentador("f_reg", 1046, 12, 210, 64, "DimPais", "region", "Región", "region")
-    p.grafico("scatter", 24, 92, 760, 400, "scatterChart",
+    p = Pagina("matriz", "Matriz de nichos",
+               "Derecha: el modelo espera que Ecuador gane cuota en 2025 · Abajo: Ecuador vende poco frente a su potencial gravitacional")
+    p.panel("pan_sc", 16, 84, 816, 412)
+    p.seccion("t_sc", 32, 94, 420, "Matriz de nichos 2024 → 2025")
+    p.segmentador("f_prod", 520, 90, 146, 42, "DimProducto", "producto", "Producto", "producto")
+    p.segmentador("f_reg", 674, 90, 146, 42, "DimPais", "region", "Región", "region")
+    p.grafico("scatter", 24, 136, 800, 352, "scatterChart",
               {"Category": [C("FactNichos", "mercado", "Mercado")],
                "Series": [C("DimSegmento", "segmento", "Segmento")],
                "X": [M("Probabilidad de ganar cuota")],
                "Y": [M("Realización del potencial", "% del potencial realizado")],
                "Size": [M("Tamaño del mercado 2024 (USD)")]},
-              "Probabilidad de ganar cuota vs % del potencial ya realizado",
-              "Tamaño de la burbuja = importaciones del mercado")
-    p.tarjeta("k_n", 800, 92, 220, 96, "Nichos prioritarios", "Nichos prioritarios")
-    p.tarjeta("k_b", 1036, 92, 220, 96, "Brecha en nichos prioritarios (USD)", "Brecha en nichos prioritarios (USD)")
-    p.grafico("seg_bar", 800, 200, 456, 292, "clusteredBarChart",
+              None,
+              objetos={"legend": LEYENDA_ARRIBA, "dataPoint": colores_segmento()},
+              contenedor=sin_fondo())
+    p.panel("pan_k", 848, 84, 416, 412)
+    p.seccion("t_k", 864, 94, 380, "Dónde está el dinero")
+    p.tarjeta("k_n", 864, 130, 184, 62, "Nichos prioritarios", "Nichos prioritarios")
+    p.tarjeta("k_b", 1056, 130, 196, 62, "Brecha en nichos prioritarios (USD)", "Brecha en nichos · USD")
+    p.grafico("seg_bar", 856, 200, 400, 288, "clusteredBarChart",
               {"Category": [C("DimSegmento", "segmento", "Segmento")], "Y": [M("Brecha de potencial (USD)")]},
-              "Brecha de potencial por segmento (USD)",
-              orden=(col("DimSegmento", "segmento"), "Ascending"))
-    p.grafico("tabla", 24, 506, 1232, 200, "tableEx",
+              "Brecha de potencial por segmento", "USD no capturados frente al modelo gravitacional",
+              orden=(col("DimSegmento", "segmento"), "Ascending"),
+              objetos={"dataPoint": colores_segmento(),
+                       "valueAxis": [{"properties": {"show": lit(False), "gridlineShow": lit(False)}}],
+                       "labels": [{"properties": {"show": lit(True), "color": color(GRIS), "fontSize": lit(9)}}]},
+              contenedor=sin_fondo())
+    p.grafico("tabla", 16, 512, 1248, 192, "tableEx",
               {"Values": [
                   C("DimPais", "pais", "País"), C("DimProducto", "producto", "Producto"),
                   C("DimSegmento", "segmento", "Segmento"), C("FactNichos", "puntaje_nicho", "Puntaje"),
@@ -553,82 +755,96 @@ def construir_paginas() -> list[Pagina]:
                   C("FactNichos", "exportaciones_ecuador_usd", "Exportaciones Ecuador"),
                   C("FactNichos", "cuota_ecuador", "Cuota"),
                   C("FactNichos", "cambio_cuota_1a_pp", "Cambio cuota (pp)"),
-                  C("FactNichos", "potencial_gravitacional_usd", "Potencial (USD)"),
-                  C("FactNichos", "brecha_potencial_usd", "Brecha (USD)"),
-                  C("FactNichos", "distancia_km", "Distancia (km)"),
+                  C("FactNichos", "potencial_gravitacional_usd", "Potencial USD"),
+                  C("FactNichos", "brecha_potencial_usd", "Brecha USD"),
+                  C("FactNichos", "distancia_km", "Distancia km"),
               ]},
-              "Detalle de mercados evaluados (importaciones ≥ 1 M USD)",
+              "Detalle de mercados evaluados", "Importaciones ≥ 1 M USD en 2024",
               orden=(col("FactNichos", "puntaje_nicho"), "Descending"))
     paginas.append(p)
 
     # ------------------------------------------------------------ 3. Mapa
-    p = Pagina("mapa", "3. Mapa de destinos")
-    p.encabezado("Dónde vende hoy Ecuador y dónde está el dinero sin capturar",
-                 "Burbujas ubicadas en la capital de cada país")
-    p.segmentador("f_prod", 820, 12, 210, 64, "DimProducto", "producto", "Producto", "producto")
-    p.segmentador("f_anio", 1046, 12, 210, 64, "DimAnio", "anio", "Año (mapa izquierdo)")
+    p = Pagina("mapa", "Mapa",
+               "Burbujas en la capital de cada país · el potencial no incluye aranceles, acuerdos comerciales ni requisitos sanitarios")
     geo = {"Category": [C("DimPais", "pais", "País")],
            "Y": [proj({"Aggregation": {"Expression": col("DimPais", "lat"), "Function": 1}}, "Latitud")],
            "X": [proj({"Aggregation": {"Expression": col("DimPais", "lon"), "Function": 1}}, "Longitud")]}
-    p.grafico("mapa_exp", 24, 92, 610, 520, "map", {**geo, "Size": [M("Exportaciones Ecuador (USD)")]},
-              "Exportaciones de Ecuador (USD)", "Responde al año y al producto")
-    p.grafico("mapa_brecha", 646, 92, 610, 520, "map", {**geo, "Size": [M("Brecha de potencial (USD)")]},
-              "Brecha frente al potencial gravitacional 2024 (USD)", "Responde al producto; siempre 2024")
-    p.texto("nota", 24, 624, 1232, 80, [
-        ("Cómo leerlo: una burbuja grande a la izquierda es un mercado ya ganado; una burbuja grande a la derecha es "
-         "demanda que Ecuador podría captar según su tamaño, distancia, frontera e idioma (modelo gravitacional PPML). "
-         "El potencial no incluye aranceles, acuerdos comerciales ni requisitos sanitarios.", {"fontSize": "10pt", "color": "#5A6B60"}),
-    ])
+    p.panel("pan_m1", 16, 84, 616, 620)
+    p.seccion("t_m1", 32, 94, 300, "Dónde vende hoy Ecuador")
+    p.segmentador("f_prod", 330, 90, 140, 42, "DimProducto", "producto", "Producto", "producto")
+    p.segmentador("f_anio", 478, 90, 140, 42, "DimAnio", "anio", "Año")
+    p.grafico("mapa_exp", 24, 140, 600, 556, "map", {**geo, "Size": [M("Exportaciones Ecuador (USD)")]},
+              None, objetos={"dataPoint": [{"properties": {"fill": color(VERDE)}}]}, contenedor=sin_fondo())
+    p.panel("pan_m2", 648, 84, 616, 620)
+    p.seccion("t_m2", 664, 94, 420, "Dónde está el dinero sin capturar")
+    p.texto("n_m2", 664, 124, 580, 22,
+            [("Brecha frente al potencial gravitacional 2024 · USD", {"fontSize": "9pt", "color": GRIS})])
+    p.grafico("mapa_brecha", 656, 152, 600, 544, "map", {**geo, "Size": [M("Brecha de potencial (USD)")]},
+              None, objetos={"dataPoint": [{"properties": {"fill": color(AMBAR)}}]}, contenedor=sin_fondo())
     paginas.append(p)
 
     # ------------------------------------------------------------ 4. Tendencias
-    p = Pagina("tendencias", "4. Tendencias")
-    p.encabezado("Tendencias de demanda, cuota y producción",
-                 "La demanda mundial crece distinto por producto; la cuota de Ecuador muestra dónde gana o pierde terreno")
-    p.segmentador("f_prod", 1046, 12, 210, 64, "DimProducto", "producto", "Producto", "producto")
-    p.grafico("dem", 24, 92, 610, 300, "lineChart",
-              {"Category": [C("DimAnio", "anio", "Año")], "Y": [M("Importaciones del mercado (USD)", "Importaciones mundiales (USD)")],
+    p = Pagina("tendencias", "Tendencias",
+               "Cómo evolucionan la demanda mundial, la cuota de Ecuador y la producción nacional")
+    p.segmentador("f_prod", 1110, 50, 154, 34, "DimProducto", "producto", "Producto", "producto")
+    lin = {"legend": LEYENDA_ARRIBA, "dataPoint": colores_producto()}
+    p.grafico("dem", 16, 92, 616, 300, "lineChart",
+              {"Category": [C("DimAnio", "anio", "Año")], "Y": [M("Importaciones del mercado (USD)", "Importaciones mundiales")],
                "Series": [C("DimProducto", "producto", "Producto")]},
-              "Importaciones mundiales por producto (USD)")
-    p.grafico("cuota", 646, 92, 610, 300, "lineChart",
+              "Demanda mundial", "Importaciones de todos los países, USD", objetos=lin)
+    p.grafico("cuota", 648, 92, 616, 300, "lineChart",
               {"Category": [C("DimAnio", "anio", "Año")], "Y": [M("Cuota de Ecuador")],
                "Series": [C("DimProducto", "producto", "Producto")]},
-              "Cuota de Ecuador en las importaciones mundiales")
-    p.grafico("prod", 24, 404, 610, 300, "clusteredColumnChart",
+              "Cuota de Ecuador", "Exportaciones de Ecuador / importaciones mundiales", objetos=lin)
+    p.grafico("prod", 16, 408, 616, 296, "clusteredColumnChart",
               {"Category": [C("DimAnio", "anio", "Año")], "Y": [M("Producción (t)")],
                "Series": [C("DimProducto", "producto", "Producto")]},
-              "Producción nacional (t, INEC ESPAC)", "Banano: 2021-2023 solo banano de exportación; desde 2024 incluye otros")
-    p.grafico("crec", 646, 404, 610, 300, "clusteredBarChart",
+              "Producción nacional", "Toneladas, INEC ESPAC · banano 2021-2023 solo de exportación", objetos=lin)
+    p.grafico("crec", 648, 408, 616, 296, "clusteredBarChart",
               {"Category": [C("DimPais", "pais", "País")],
-               "Y": [M("Importaciones top 10 mercados de mayor crecimiento", "CAGR importaciones 2019-2024")]},
-              "Top 10 mercados con mayor crecimiento de importaciones (2019-2024)",
-              "Mercados ≥ 1 M USD en 2024",
-              orden=(med("Importaciones top 10 mercados de mayor crecimiento"), "Descending"))
+               "Y": [M("Importaciones top 10 mercados de mayor crecimiento", "CAGR 2019-2024")]},
+              "Mercados que más crecen", "Crecimiento anual de importaciones 2019-2024 · mercados ≥ 1 M USD",
+              orden=(med("Importaciones top 10 mercados de mayor crecimiento"), "Descending"),
+              objetos={"dataPoint": [{"properties": {"fill": color(VERDE)}}],
+                       "valueAxis": [{"properties": {"show": lit(False), "gridlineShow": lit(False)}}],
+                       "labels": [{"properties": {"show": lit(True), "color": color(GRIS), "fontSize": lit(9)}}]})
     paginas.append(p)
 
     # ------------------------------------------------------------ 5. Modelo
-    p = Pagina("modelo", "5. Confiabilidad del modelo")
-    p.encabezado("¿Cuánto confiar en el modelo?",
-                 "Backtest 2019-2023: entrenar con años previos y predecir si Ecuador gana > 0,1 pp de cuota al año siguiente")
-    p.tarjeta("k_rf", 24, 92, 300, 100, "AUC Random Forest", "AUC Random Forest")
-    p.tarjeta("k_nv", 340, 92, 300, 100, "AUC regla ingenua", "AUC regla ingenua (cuota actual)")
-    p.tarjeta("k_dl", 656, 92, 300, 100, "Mejora del modelo vs regla ingenua", "Mejora del modelo (AUC)")
-    p.grafico("auc", 24, 206, 760, 340, "lineChart",
+    p = Pagina("modelo", "Modelo",
+               "Backtest 2019-2023: entrenar con años previos y predecir si Ecuador gana > 0,1 pp de cuota al año siguiente")
+    p.panel("pan_k", 16, 84, 1248, 120)
+    p.seccion("t_k", 32, 94, 600, "¿Cuánto confiar en el modelo?")
+    for i, (m, e) in enumerate([
+        ("AUC Random Forest", "AUC Random Forest"),
+        ("AUC regla ingenua", "AUC regla ingenua (cuota actual)"),
+        ("Mejora del modelo vs regla ingenua", "Mejora del modelo"),
+    ]):
+        p.tarjeta(f"k{i}", 32 + i * 300, 130, 280, 66, m, e, tamano=22)
+    p.grafico("auc", 16, 220, 816, 300, "lineChart",
               {"Category": [C("FactBacktest", "anio_prueba", "Año de prueba")], "Y": [M("AUC-ROC")],
                "Series": [C("FactBacktest", "modelo", "Modelo")]},
-              "AUC-ROC por año de prueba", "1,0 = ordena perfecto · 0,5 = azar")
-    p.grafico("ap", 800, 206, 456, 340, "clusteredBarChart",
+              "AUC-ROC por año de prueba", "1,0 = ordena perfecto · 0,5 = azar",
+              objetos={"legend": LEYENDA_ARRIBA, "dataPoint": colores_por_valor("FactBacktest", "modelo", {
+                  "Random Forest": VERDE, "Regresión logística": "#257DE0", "Regla ingenua (cuota actual)": GRIS_CLARO})})
+    p.grafico("ap", 848, 220, 416, 300, "clusteredBarChart",
               {"Category": [C("FactBacktest", "modelo", "Modelo")], "Y": [M("Precisión promedio")]},
-              "Precisión promedio (promedio 2019-2023)", "Tasa base ≈ 16 %",
-              orden=(med("Precisión promedio"), "Descending"))
-    p.texto("lectura", 24, 560, 1232, 144, [
-        ("Lectura honesta", {"fontWeight": "bold", "fontSize": "12pt", "color": "#1F3B2C"}),
+              "Precisión promedio 2019-2023", "Tasa base ≈ 16 %",
+              orden=(med("Precisión promedio"), "Descending"),
+              objetos={"dataPoint": colores_por_valor("FactBacktest", "modelo", {
+                  "Random Forest": VERDE, "Regresión logística": "#257DE0", "Regla ingenua (cuota actual)": GRIS_CLARO}),
+                  "valueAxis": [{"properties": {"show": lit(False), "gridlineShow": lit(False)}}],
+                  "labels": [{"properties": {"show": lit(True), "color": color(GRIS), "fontSize": lit(9)}}]})
+    p.panel("pan_t", 16, 536, 1248, 168)
+    p.texto("lectura", 32, 546, 1216, 150, [
+        ("Lectura honesta", {"fontWeight": "bold", "fontSize": "13pt", "color": TINTA}),
         ("• El modelo mejora a la regla ingenua (ordenar por la cuota actual) en unos 3 puntos de AUC: aporta, pero la "
-         "mayor parte de la señal es el impulso que Ecuador ya trae en cada mercado.", {"fontSize": "10pt"}),
+         "mayor parte de la señal es el impulso que Ecuador ya trae en cada mercado.", {"fontSize": "10pt", "color": TINTA}),
         ("• El puntaje de nicho combina esa probabilidad con la brecha gravitacional. Es un criterio para ordenar y "
-         "priorizar, no una predicción de ventas. La brecha por sí sola no predice ganancias de cuota a un año.", {"fontSize": "10pt"}),
+         "priorizar, no una predicción de ventas. La brecha por sí sola no predice ganancias de cuota a un año.",
+         {"fontSize": "10pt", "color": TINTA}),
         ("• Alcance: 5 productos tradicionales. Productos no tradicionales (pitahaya, maracuyá, brócoli, etc.) "
-         "requieren extraer sus HS6 de BACI y volver a correr el pipeline.", {"fontSize": "10pt"}),
+         "requieren extraer sus HS6 de BACI y volver a correr el pipeline.", {"fontSize": "10pt", "color": TINTA}),
     ])
     paginas.append(p)
     return paginas
@@ -678,35 +894,78 @@ def escribir_informe(base: Path) -> None:
 
 
 def tema() -> dict:
-    # Paleta categórica validada (orden fijo): azul, naranja, aqua, amarillo, magenta, verde, violeta, rojo.
+    """Tema del informe. Valida contra reportThemeSchema de Microsoft (powerbi-desktop-samples)."""
+    sol = lambda c: {"solid": {"color": c}}  # noqa: E731
     return {
         "name": "Agroexportacion",
-        "dataColors": ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
-        "background": "#FFFFFF",
-        "foreground": "#191919",
-        "tableAccent": "#1F3B2C",
-        "good": "#008a17",
-        "neutral": "#f2a600",
-        "bad": "#ec4647",
-        "maximum": "#1F3B2C",
-        "center": "#8FB59A",
-        "minimum": "#EEF4EF",
+        "dataColors": list(COLOR_PRODUCTO.values()) + ["#00B894", "#F47230", "#008A17"],
+        "background": BLANCO,
+        "foreground": TINTA,
+        "tableAccent": VERDE,
+        "good": VERDE,
+        "neutral": AMBAR,
+        "bad": ROJO,
+        "maximum": VERDE_OSCURO,
+        "center": "#9BD3A8",
+        "minimum": "#EEF7F0",
         "textClasses": {
-            "callout": {"fontSize": 24, "fontFace": "Segoe UI Semibold", "color": "#1F3B2C"},
-            "title": {"fontSize": 12, "fontFace": "Segoe UI Semibold", "color": "#191919"},
-            "header": {"fontSize": 11, "fontFace": "Segoe UI Semibold", "color": "#191919"},
-            "label": {"fontSize": 10, "fontFace": "Segoe UI", "color": "#666666"},
+            "callout": {"fontSize": 20, "fontFace": "Segoe UI Semibold", "color": TINTA},
+            "title": {"fontSize": 11, "fontFace": "Segoe UI Semibold", "color": TINTA},
+            "header": {"fontSize": 10, "fontFace": "Segoe UI Semibold", "color": TINTA},
+            "label": {"fontSize": 9, "fontFace": "Segoe UI", "color": GRIS},
         },
         "visualStyles": {
-            "page": {"*": {"background": [{"color": {"solid": {"color": "#F6F8F6"}}, "transparency": 0}]}},
+            "page": {"*": {
+                "background": [{"color": sol(FONDO), "transparency": 0}],
+                "outspace": [{"color": sol(FONDO), "transparency": 0}],
+            }},
             "*": {"*": {
-                "background": [{"show": True, "color": {"solid": {"color": "#FFFFFF"}}, "transparency": 0}],
-                "border": [{"show": True, "color": {"solid": {"color": "#E3E8E4"}}, "radius": 6}],
-                "padding": [{"top": 8, "bottom": 8, "left": 10, "right": 10}],
+                "background": [{"show": True, "color": sol(BLANCO), "transparency": 0}],
+                "border": [{"show": False}],
+                "dropShadow": [{"show": False}],
+                "padding": [{"top": 12, "bottom": 10, "left": 14, "right": 14}],
+                "title": [{"show": True, "fontSize": 12, "bold": True, "fontColor": sol(TINTA), "alignment": "left"}],
+                "subTitle": [{"fontSize": 9, "fontColor": sol(GRIS)}],
+                "visualHeader": [{"show": True, "transparency": 0}],
+                "categoryAxis": [{"labelColor": sol(GRIS), "fontSize": 9, "showAxisTitle": False,
+                                  "gridlineShow": False}],
+                "valueAxis": [{"labelColor": sol(GRIS), "fontSize": 9, "showAxisTitle": False,
+                               "gridlineColor": sol(LINEA), "gridlineStyle": "solid"}],
+                "legend": [{"labelColor": sol(GRIS), "fontSize": 9, "showTitle": False}],
+            }},
+            "lineChart": {"*": {
+                "lineStyles": [{"strokeWidth": 2, "showMarker": False}],
+            }},
+            "tableEx": {"*": {
+                "grid": [{"gridVertical": False, "gridHorizontal": True, "gridHorizontalColor": sol(LINEA),
+                          "rowPadding": 6, "outlineColor": sol(BLANCO)}],
+                "columnHeaders": [{"bold": True, "fontColor": sol(TINTA), "backColor": sol(BLANCO), "fontSize": 9,
+                                   "outlineColor": sol(LINEA), "outlineStyle": 2}],
+                "values": [{"fontColorPrimary": sol(TINTA), "fontColorSecondary": sol(TINTA),
+                            "backColorPrimary": sol(BLANCO), "backColorSecondary": sol(BLANCO), "fontSize": 9}],
+            }},
+            "pageNavigator": {"*": {
+                "fill": [{"$id": "default", "show": False}, {"$id": "hover", "show": True, "fillColor": sol(FONDO)},
+                         {"$id": "selected", "show": False}],
+                "outline": [{"$id": "default", "show": False}, {"$id": "selected", "show": False}],
+                "text": [{"$id": "default", "fontColor": sol(GRIS), "fontSize": 10, "bold": False},
+                         {"$id": "selected", "fontColor": sol(TINTA), "fontSize": 10, "bold": True,
+                          "underline": True}],
+                "background": [{"show": False}],
             }},
             "textbox": {"*": {
                 "background": [{"show": False}],
-                "border": [{"show": False}],
+                "padding": [{"top": 0, "bottom": 0, "left": 0, "right": 0}],
+                "visualHeader": [{"show": False}],
+            }},
+            "slicer": {"*": {
+                "background": [{"show": False}],
+                "padding": [{"top": 0, "bottom": 0, "left": 0, "right": 0}],
+                "items": [{"fontColor": sol(TINTA), "textSize": 9}],
+            }},
+            "card": {"*": {
+                "background": [{"show": False}],
+                "visualHeader": [{"show": False}],
             }},
         },
     }

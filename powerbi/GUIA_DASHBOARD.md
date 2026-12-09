@@ -43,7 +43,17 @@ mapa y de mapa coroplético"* debe estar activado.
 | 4. Tendencias | ¿Cómo evoluciona la demanda mundial, la cuota de Ecuador y la producción nacional? | Importaciones mundiales, cuota, producción ESPAC, mercados de mayor crecimiento |
 | 5. Confiabilidad del modelo | ¿Cuánto confiar en las probabilidades? | AUC del Random Forest vs la regla ingenua por año de prueba |
 
-El segmentador **Producto** está sincronizado entre páginas.
+El segmentador **Producto** está sincronizado entre páginas. La barra superior tiene un navegador de
+páginas (en Power BI Desktop se usa con **Ctrl + clic**; en el servicio, con clic normal).
+
+### Estilo visual
+
+Fondo gris verdoso, tarjetas blancas sin borde, títulos en negrita y KPIs con etiqueta pequeña en
+mayúsculas y un mini gráfico debajo. Colores fijos por producto (banano verde, cacao violeta,
+café ámbar, aguacate azul, arroz rosa) y una rampa de verdes para los segmentos (más oscuro = más
+prioritario); el rojo solo marca pérdidas de cuota. El tema está en
+`Agroexportacion.Report/StaticResources/RegisteredResources/TemaAgroexportacion.json` y se genera
+desde `tema()` en `src/build_powerbi_project.py`.
 
 ### Valores de control (todos los productos, sin filtros)
 
@@ -101,7 +111,7 @@ Después, en Power BI Desktop: **Inicio → Actualizar**.
 | FactNichos | 397 | modelo de cuota + `gravity_ecuador_potential_panel.csv` (2024) |
 | FactBacktest | 15 | `outputs/predictive_backtest_by_year.csv` |
 | FactProduccion | 25 | INEC ESPAC 2021-2024 + 2025 |
-| Medidas | – | 28 medidas DAX en carpetas Comercio, Nichos, Modelo y Producción |
+| Medidas | – | 34 medidas DAX en carpetas Comercio, Nichos, Modelo y Producción |
 
 ## 6. Límites que conviene decir en la presentación
 

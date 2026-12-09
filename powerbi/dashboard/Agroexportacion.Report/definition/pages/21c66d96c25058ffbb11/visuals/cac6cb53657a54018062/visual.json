@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "cac6cb53657a54018062",
   "position": {
-    "x": 24,
-    "y": 460,
-    "z": 9000,
-    "width": 1232,
-    "height": 244,
-    "tabOrder": 9000
+    "x": 784,
+    "y": 280,
+    "z": 21000,
+    "width": 480,
+    "height": 424,
+    "tabOrder": 21000
   },
   "visual": {
     "visualType": "tableEx",
@@ -103,37 +103,7 @@
               },
               "queryRef": "FactNichos.prob_ganar_cuota",
               "nativeQueryRef": "prob_ganar_cuota",
-              "displayName": "Prob. ganar cuota 2025"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactNichos"
-                    }
-                  },
-                  "Property": "cuota_ecuador"
-                }
-              },
-              "queryRef": "FactNichos.cuota_ecuador",
-              "nativeQueryRef": "cuota_ecuador",
-              "displayName": "Cuota actual"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactNichos"
-                    }
-                  },
-                  "Property": "ratio_realizacion"
-                }
-              },
-              "queryRef": "FactNichos.ratio_realizacion",
-              "nativeQueryRef": "ratio_realizacion",
-              "displayName": "% del potencial"
+              "displayName": "Prob."
             },
             {
               "field": {
@@ -148,22 +118,7 @@
               },
               "queryRef": "FactNichos.brecha_potencial_usd",
               "nativeQueryRef": "brecha_potencial_usd",
-              "displayName": "Brecha (USD)"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "FactNichos"
-                    }
-                  },
-                  "Property": "importaciones_usd"
-                }
-              },
-              "queryRef": "FactNichos.importaciones_usd",
-              "nativeQueryRef": "importaciones_usd",
-              "displayName": "Tamaño mercado (USD)"
+              "displayName": "Brecha USD"
             }
           ]
         }
@@ -221,7 +176,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Ordenado por puntaje = probabilidad de ganar cuota x espacio sin capturar'"
+                  "Value": "'Puntaje = probabilidad de ganar cuota × espacio sin capturar'"
                 }
               }
             }

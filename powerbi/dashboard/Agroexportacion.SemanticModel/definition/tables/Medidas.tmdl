@@ -95,6 +95,54 @@ table Medidas
 		displayFolder: Comercio
 		lineageTag: baf14225-8488-5b15-ad45-5a3b1041be48
 
+	/// Cuota de Ecuador en el año previo al último.
+	measure 'Cuota año anterior' =
+			VAR UltimoAnio = [Último año con datos]
+			RETURN
+			    CALCULATE ( [Cuota de Ecuador], FactComercio[anio] = UltimoAnio - 1, REMOVEFILTERS ( DimAnio ) )
+		formatString: 0.0%
+		displayFolder: Comercio
+		lineageTag: 6fa57ccd-b11c-57d9-9108-58eb9af29a91
+
+	/// Cambio de la cuota de Ecuador en el último año, en puntos porcentuales.
+	measure 'Cambio de cuota (pp)' = ( [Cuota mundial último año] - [Cuota año anterior] ) * 100
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Comercio
+		lineageTag: 2d169ce7-3676-5980-ad41-cec03f18047f
+
+	/// Verdadero para los 15 mayores destinos de Ecuador en el último año.
+	measure 'Es top 15 destino' =
+			VAR Puesto =
+			    RANKX ( ALLSELECTED ( DimPais[pais] ), [Exportaciones último año (USD)], , DESC )
+			RETURN
+			    [Exportaciones último año (USD)] > 0 && Puesto <= 15
+		displayFolder: Comercio
+		lineageTag: be079789-29df-5c62-8065-b1d84d80a8f5
+
+	/// Cambio de cuota positivo (solo 15 mayores destinos).
+	measure 'Ganancia de cuota (pp)' =
+			VAR Cambio = [Cambio de cuota (pp)]
+			RETURN
+			    IF ( [Es top 15 destino] && Cambio > 0, Cambio )
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Comercio
+		lineageTag: 16dd2cde-4979-5c82-9528-71d52d5ded05
+
+	/// Cambio de cuota negativo (solo 15 mayores destinos).
+	measure 'Pérdida de cuota (pp)' =
+			VAR Cambio = [Cambio de cuota (pp)]
+			RETURN
+			    IF ( [Es top 15 destino] && Cambio < 0, Cambio )
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Comercio
+		lineageTag: 4d9bada5-2439-5302-8adc-58dfe475aabd
+
+	/// Peso de cada producto en las exportaciones del último año.
+	measure 'Participación en exportaciones' = DIVIDE ( [Exportaciones último año (USD)], CALCULATE ( [Exportaciones último año (USD)], ALLSELECTED ( DimProducto ) ) )
+		formatString: 0%
+		displayFolder: Comercio
+		lineageTag: 910cb118-3985-528f-b319-d0409ea54e94
+
 	/// Pares país-producto donde el modelo espera ganancia de cuota y Ecuador vende < 50 % de su potencial.
 	measure 'Nichos prioritarios' = CALCULATE ( COUNTROWS ( FactNichos ), FactNichos[segmento] = "Nicho prioritario" ) + 0
 		formatString: 0

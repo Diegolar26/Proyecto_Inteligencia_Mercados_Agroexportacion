@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "457bd0e46f4354359965",
   "position": {
-    "x": 24,
-    "y": 506,
-    "z": 7000,
-    "width": 1232,
-    "height": 200,
-    "tabOrder": 7000
+    "x": 16,
+    "y": 512,
+    "z": 15000,
+    "width": 1248,
+    "height": 192,
+    "tabOrder": 15000
   },
   "visual": {
     "visualType": "tableEx",
@@ -178,7 +178,7 @@
               },
               "queryRef": "FactNichos.potencial_gravitacional_usd",
               "nativeQueryRef": "potencial_gravitacional_usd",
-              "displayName": "Potencial (USD)"
+              "displayName": "Potencial USD"
             },
             {
               "field": {
@@ -193,7 +193,7 @@
               },
               "queryRef": "FactNichos.brecha_potencial_usd",
               "nativeQueryRef": "brecha_potencial_usd",
-              "displayName": "Brecha (USD)"
+              "displayName": "Brecha USD"
             },
             {
               "field": {
@@ -208,7 +208,7 @@
               },
               "queryRef": "FactNichos.distancia_km",
               "nativeQueryRef": "distancia_km",
-              "displayName": "Distancia (km)"
+              "displayName": "Distancia km"
             }
           ]
         }
@@ -246,7 +246,27 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Detalle de mercados evaluados (importaciones ≥ 1 M USD)'"
+                  "Value": "'Detalle de mercados evaluados'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Importaciones ≥ 1 M USD en 2024'"
                 }
               }
             }
